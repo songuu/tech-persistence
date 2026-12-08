@@ -55,8 +55,16 @@ function normalizeOutput(input) {
   return result;
 }
 function runtimeRefs(output) {
-  return output.runtime === 'openai-compatible'
-    ? { externalSession: output.runtimeRefs.sessionId, externalRequest: output.runtimeRefs.requestId, completionId: output.runtimeRefs.completionId }
-    : { claudeSession: output.runtimeRefs.sessionId };
+  if (output.runtime === 'openai-compatible') {
+    return {
+      externalSession: output.runtimeRefs.sessionId,
+      externalRequest: output.runtimeRefs.requestId,
+      completionId: output.runtimeRefs.completionId,
+    };
+  }
+  if (output.runtime === 'gemini') {
+    return { geminiSession: output.runtimeRefs.sessionId };
+  }
+  return { claudeSession: output.runtimeRefs.sessionId };
 }
 module.exports = { buildInvocation, normalizeOutput, runtimeRefs, assertCompleteDiff };

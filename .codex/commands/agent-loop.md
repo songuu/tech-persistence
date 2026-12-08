@@ -1,15 +1,15 @@
 ---
-description: "v7 双原生控制面：Tech Persistence 单 owner 编排，Codex 产出/复审，Codex 实现；带 capability routing、验收 envelope 与 Goal lease"
+description: "v7 双原生控制面：Tech Persistence 单 owner 编排，Claude Code 产出/复审，Codex 实现；带 capability routing、验收 envelope 与 Goal lease"
 ---
 
-# /agent-loop — v7 Codex × Codex 双原生编排
+# /agent-loop — v7 Codex × Claude Code 双原生编排
 
-v7 保留 v6 的冻结 spec 主路径，同时把 Codex 与 Codex 的原生能力放进同一个可审计控制面：
+v7 保留 v6 的冻结 spec 主路径，同时把 Codex 与 Claude Code 的原生能力放进同一个可审计控制面：
 
 `/agent-loop` 是一个**可选执行后端**，不是 `/sprint` 的前置条件；任一 adapter 不可用都不会成为默认 `/sprint --runtime current` 的前置条件。不得因为需求中出现 Harness、Transcript 或 provider 品牌名等领域词就自动选择 `/agent-loop`；只有用户显式调用本命令，或显式选择已通过 preflight 的外部编排 backend，才进入以下双 provider 路径。
 
 1. Tech Persistence orchestrator 是默认且唯一的 scheduler/state owner；每个阶段只有一个 writer。
-2. Codex 只负责需求分析、技术设计、任务拆解和只读复审；默认保留 `print` adapter，`bare` 必须显式启用或由 enforce router 选择。
+2. Claude Code 只负责需求分析、技术设计、任务拆解和只读复审；默认保留 `print` adapter，`bare` 必须显式启用或由 enforce router 选择。
 3. 人类 review 后 freeze spec；Codex 默认通过 `exec` adapter 按冻结 spec 实现，并产出 diff、validation、handoff。
 4. provider 结果必须通过 task/route/capability hash 与幂等键验收，验收后才能推进状态机。
 5. Codex App Server 仅提供显式实验性 prepare/gate，不会在默认路径自动接管编排。
@@ -62,7 +62,7 @@ $agent-loop self-test
 ## 可选参数
 
 - `--auto`：自动审查模式。orchestrator 在 spec 通过自校验（required 字段齐全、`questions: []` 为空、`assumptions` 不阻塞、acceptance 与 scope 不冲突）时自动 `freeze` 并继续 implementation + review；否则保留人工 freeze gate。review 通过即 `completed`；review 不通过仍按 follow-up 流程，不会绕过 P0。`--auto-evaluate` 与 `--auto-freeze` 是兼容别名，新文档和新调用统一使用 `--auto`。是否允许追加该 flag 仍以当前项目的 auto-mode/risk 规则为准。
-- `--pipeline`：启用 pipeline 流水线模式。默认串行模式（`state.mode = "classic"`）行为完全不变；只有显式传 `--pipeline` 才进入新状态机。pipeline 模式先由 Codex 生成全局契约，冻结后再分批生成可执行 slice，每个 slice 独立冻结、独立 Codex 实现、独立 review，最后由 Codex 做 integration review。详见下方"Pipeline 模式"章节。`--pipeline --auto` 仅自动 freeze "safe" 对象，reconciliation slice 永不自动 freeze。
+- `--pipeline`：启用 pipeline 流水线模式。默认串行模式（`state.mode = "classic"`）行为完全不变；只有显式传 `--pipeline` 才进入新状态机。pipeline 模式先由 Claude Code 生成全局契约，冻结后再分批生成可执行 slice，每个 slice 独立冻结、独立 Codex 实现、独立 review，最后由 Claude Code 做 integration review。详见下方"Pipeline 模式"章节。`--pipeline --auto` 仅自动 freeze "safe" 对象，reconciliation slice 永不自动 freeze。
 - `--target`、`--slice-id`、`--resolve`、`--revision`、`--unblock`：pipeline 模式 freeze/resume 的细粒度控制。详见下方章节。
 - `--orchestration-owner <tp|codex-host|claude-host>`：声明唯一 scheduler owner；默认 `tp`。
 - `--control-root <path>`：仅供高级部署/测试覆盖权威控制存储位置；必须同时位于 runDir 与 provider workspace 之外。默认使用用户目录下的 `.tech-persistence/agent-loop-control/`，不会注入 provider 环境。
@@ -72,7 +72,7 @@ $agent-loop self-test
 
 ## 一致性保障
 
-- Codex 的 `/agent-loop` 与 Codex 的 `$agent-loop` 必须调用同一个 orchestrator。
+- Claude Code 的 `/agent-loop` 与 Codex 的 `$agent-loop` 必须调用同一个 orchestrator。
 - orchestrator 会自动解析 Windows npm shim，例如 `claude.cmd` 和 `codex.cmd`，不要求用户手动传真实 `.exe`。
 - spec、implementation、review prompt 都通过 stdin 或 artifact 文件传输，避免 Windows argv 过长。
 - provider 原始输出必须先归一化为 canonical spec / handoff / review，再驱动状态机。
@@ -218,14 +218,14 @@ node scripts/agent-orchestrator.js status --run <runId|latest>
 
 ### Goal lease
 
-Goal lease 绑定当前 run 与一个原生 Codex/Codex **宿主 Goal**，不代表单个 worker stage，也不复制 provider 的 transcript、上下文或内部状态：
+Goal lease 绑定当前 run 与一个原生 Codex/Claude **宿主 Goal**，不代表单个 worker stage，也不复制 provider 的 transcript、上下文或内部状态：
 
 ```bash
 node scripts/agent-orchestrator.js goal-bind --run <runId> --runtime <codex|claude> --host-ref <opaque-ref> --objective "<目标>"
 node scripts/agent-orchestrator.js goal-release --run <runId> --reason "<可选原因>"
 ```
 
-同一 run 同时只允许一个 active lease。`codex-host` / `claude-host` owner 只能绑定同 runtime Goal；默认 `tp` owner 可绑定任一宿主 Goal，并仍可让 Codex spec/review 与 Codex implementation 跨 runtime 执行。权威 lease 保存在外部控制存储，使用 revision/CAS；接收结果时在 `goal-lease-update` 临界区内重读并校验 revision、run、objective 与 owner，再提交 canonical acceptance。runDir 中只有不含 `hostRef` 的非权威投影。切换 host/runtime 前必须显式 release，防止两个原生任务同时成为 writer。
+同一 run 同时只允许一个 active lease。`codex-host` / `claude-host` owner 只能绑定同 runtime Goal；默认 `tp` owner 可绑定任一宿主 Goal，并仍可让 Claude spec/review 与 Codex implementation 跨 runtime 执行。权威 lease 保存在外部控制存储，使用 revision/CAS；接收结果时在 `goal-lease-update` 临界区内重读并校验 revision、run、objective 与 owner，再提交 canonical acceptance。runDir 中只有不含 `hostRef` 的非权威投影。切换 host/runtime 前必须显式 release，防止两个原生任务同时成为 writer。
 
 ## 文件契约
 

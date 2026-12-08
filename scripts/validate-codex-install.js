@@ -473,7 +473,9 @@ function validateUserInstall(context) {
   validateInventory(path.join(userCodexRoot, 'commands'), expectedUserCommands(), '~/.codex/commands');
   validateNativeCommands(path.join(userCodexRoot, 'commands'), '~/.codex/commands');
   validateInventory(path.join(userCodexRoot, 'rules'), expectedUserRules(), '~/.codex/rules');
-  validateCodexText(path.join(userCodexRoot, 'commands'), '~/.codex/commands');
+  validateCodexText(path.join(userCodexRoot, 'commands'), '~/.codex/commands', {
+    allowCrossRuntimeFiles: ['agent-loop.md'],
+  });
   validateCodexText(path.join(userCodexRoot, 'rules'), '~/.codex/rules');
 
   const pluginRoot = path.join(homeDir, 'plugins', 'tech-persistence');
@@ -526,9 +528,11 @@ function validateProjectInstall(context) {
   );
   isDirectory(path.join(projectCodexRoot, 'plans'), '.codex/plans');
   validateCodexText(path.join(projectCodexRoot, 'commands'), '.codex/commands', {
-    // Managed audit commands intentionally inspect the sibling Claude projection.
-    allowCrossRuntimeFiles: standardAssetNames(standards, 'command')
-      .filter((name) => name === 'project-audit.md'),
+    // Managed audit and external cross-agent orchestrator commands intentionally reference sibling runtimes.
+    allowCrossRuntimeFiles: [
+      ...standardAssetNames(standards, 'command').filter((name) => name === 'project-audit.md'),
+      'agent-loop.md',
+    ],
   });
   validateCodexText(path.join(projectCodexRoot, 'rules'), '.codex/rules', { allowCrossRuntimeReferences: true });
   validateCodexFile(path.join(projectRoot, 'AGENTS.md'), 'AGENTS.md');

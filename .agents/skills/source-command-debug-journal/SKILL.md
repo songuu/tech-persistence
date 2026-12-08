@@ -33,7 +33,7 @@ Use this skill when the user asks to run the migrated source command `debug-jour
 
 ## 禁止旁路
 
-- 不自动写 `.Codex/rules/debugging-gotchas.md`、AGENTS.md、CLAUDE.md 或其他 rules。
+- 不自动写 `.codex/rules/debugging-gotchas.md`、`.gemini/rules/debugging-gotchas.md`、AGENTS.md、CLAUDE.md、GEMINI.md 或其他 rules。
 - 不创建或增强 debugging instinct，不写旧 Memory。
 - CRITICAL/HIGH/MEDIUM 只表示审查优先级，不映射为置信度或发布权限。
 - 用户之后显式要求发布知识时，仍需 candidate evaluation、approval receipt 与目标发布流程的人工 `go`。

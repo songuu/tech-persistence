@@ -25,36 +25,17 @@ const repoRoot = path.resolve(__dirname, '..');
 const buildCodexPlugin = require(path.join(repoRoot, 'plugins', 'tech-persistence', 'scripts', 'build-codex-plugin.js'));
 const nativeCommandNames = new Set(['compound', 'plan', 'review', 'sprint', 'think', 'work']);
 
-const codexReplacements = [
-  [/在 Claude Code runtime 下/g, '在支持 Agent spawn 的 runtime 下'],
-  [/Claude Code runtime 下/g, '支持 Agent spawn 的 runtime 下'],
-  [/仅对 Claude Code runtime 生效/g, '仅对支持 Agent spawn 的 runtime 生效'],
-  [/Claude Code SlashCommand/g, 'non-Codex slash command'],
-  [/CLAUDE\.md \/ AGENTS\.md/g, 'runtime instruction docs'],
-  [/CLAUDE\.md \+ AGENTS\.md/g, 'runtime instruction docs'],
-  [/CLAUDE-solutions-index/g, 'AGENTS-solutions-index'],
-  [/node scripts\/archive-claude-solutions-index\.js/g, 'node scripts/archive-claude-solutions-index.js --claude-md AGENTS.md'],
-  [/~\/\.claude\/homunculus/g, '~/.codex/homunculus'],
-  [/~\/\.claude\/CLAUDE\.md/g, '~/.codex/AGENTS.md'],
-  [/~\/\.claude\/rules/g, '~/.codex/rules'],
-  [/~\/\.claude\/commands/g, '~/.codex/commands'],
-  [/~\/\.claude\/skills/g, '~/.codex/skills'],
-  [/CLAUDE_PROJECT_DIR/g, 'CODEX_PROJECT_DIR'],
-  [/CLAUDE\.md/g, 'AGENTS.md'],
-  [/\.claude\/commands/g, '.codex/commands'],
-  [/\.claude\/skills/g, '.codex/skills'],
-  [/\.claude\/rules/g, '.codex/rules'],
-  [/\.claude\/plans/g, '.codex/plans'],
-  [/\.claude\b/g, '.codex'],
-  [/Claude Code/g, 'Codex'],
-  [/Claude/g, 'Codex'],
-];
+const {
+  convertCodexText,
+  isProvenanceProtectedCommand,
+} = require('./lib/runtime-text-projection');
 
 function applyCodexRegex(text) {
-  return codexReplacements.reduce((acc, [pattern, replacement]) => acc.replace(pattern, replacement), text);
+  return convertCodexText(text);
 }
 
 function codexCommandContent(name, sourceText) {
+  if (isProvenanceProtectedCommand(name)) return buildCodexPlugin.normalizeLf(sourceText);
   if (!nativeCommandNames.has(name)) return applyCodexRegex(sourceText);
   return readText(path.join(repoRoot, 'codex-native', 'commands', `${name}.md`));
 }

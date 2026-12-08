@@ -2,7 +2,7 @@
 
 const crypto = require('crypto');
 
-const RUNTIMES = Object.freeze(['codex', 'claude', 'openai-compatible']);
+const RUNTIMES = Object.freeze(['codex', 'claude', 'gemini', 'openai-compatible']);
 const DOCUMENTED_MATURITIES = Object.freeze([
   'stable',
   'preview',

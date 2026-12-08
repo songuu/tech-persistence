@@ -151,11 +151,16 @@ test('plan writes target docs/plans as source of truth', () => {
       assert.strictEqual(resolvePlanWritePath('next.md', root), path.join(root, 'docs', 'plans', 'next.md'));
       assert.deepStrictEqual(
         resolvePlanDirectories(root).map(dir => dir.sourceType),
-        ['sourceOfTruth', 'runtimeCache', 'legacyFallback']
+        ['sourceOfTruth', 'runtimeCache', 'legacyFallback', 'legacyFallback']
       );
       assert.deepStrictEqual(
         resolvePlanDirectories(root).map(dir => dir.displayPath),
-        ['docs/plans', '.codex/plans', '.claude/plans']
+        ['docs/plans', '.codex/plans', '.claude/plans', '.gemini/plans']
+      );
+      process.env.TECH_PERSISTENCE_RUNTIME = 'gemini';
+      assert.deepStrictEqual(
+        resolvePlanDirectories(root).map(dir => dir.displayPath),
+        ['docs/plans', '.gemini/plans', '.claude/plans', '.codex/plans']
       );
     } finally {
       if (previousRuntime === undefined) delete process.env.TECH_PERSISTENCE_RUNTIME;

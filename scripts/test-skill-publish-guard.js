@@ -490,7 +490,7 @@ function recordPromotedVersion(name, version, passRate, baseDir, overrides = {})
   return { ...result, artifactFile: seeded.artifactFile, seeded };
 }
 
-function recordDerivedPromotedVersion(name, version, passRate, baseDir) {
+function recordDerivedPromotedVersion(name, version, passRate, baseDir, options = {}) {
   const baselineHash = version === 1
     ? null
     : artifactContentHash(`# ${name} v${version - 1}\r\n\r\ncanonical candidate artifact\r\n`);
@@ -507,6 +507,7 @@ function recordDerivedPromotedVersion(name, version, passRate, baseDir) {
     baseDir,
     projectId,
     version,
+    ...(options.clock ? { clock: options.clock } : {}),
   });
   return { ...result, artifactFile: seeded.artifactFile, seeded };
 }
@@ -648,8 +649,12 @@ test('authoritative result recording and publish guard block configured default 
     `${JSON.stringify({ self_learning: { retention_days: 90 } })}\n`,
     'utf8'
   );
-  recordDerivedPromotedVersion('review', 1, 0.7, guardBase);
-  recordDerivedPromotedVersion('review', 2, 0.9, guardBase);
+  recordDerivedPromotedVersion('review', 1, 0.7, guardBase, {
+    clock: () => '2026-08-20T02:00:00.000Z',
+  });
+  recordDerivedPromotedVersion('review', 2, 0.9, guardBase, {
+    clock: () => '2026-08-20T02:05:00.000Z',
+  });
   const guard = checkPublishGuard('review', {
     baseDir: guardBase,
     projectId,

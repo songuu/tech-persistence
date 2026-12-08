@@ -158,11 +158,16 @@ function parseSkillFrontmatter(skillPath, expectedName) {
   return { name, description };
 }
 
+function isTransientRuntimeCacheEntry(name) {
+  return name === '__pycache__' || /\.py[co]$/i.test(name);
+}
+
 function treeEntries(root, code, label) {
   assertPlainDirectory(root, label, code);
   const entries = [];
   function visit(directory, relativeDirectory) {
     const children = fs.readdirSync(directory, { withFileTypes: true })
+      .filter((entry) => !isTransientRuntimeCacheEntry(entry.name))
       .sort((left, right) => left.name.localeCompare(right.name));
     for (const child of children) {
       const absolute = path.join(directory, child.name);

@@ -8,7 +8,29 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const root = path.resolve(__dirname, '..');
-const bash = process.env.GIT_BASH || (process.platform === 'win32' ? 'C:/App/Git/bin/bash.exe' : 'bash');
+function resolveGitBash() {
+  if (process.env.GIT_BASH) return process.env.GIT_BASH;
+  if (process.platform !== 'win32') return 'bash';
+  for (const candidate of [
+    'C:/Program Files/Git/bin/bash.exe',
+    'C:/Program Files (x86)/Git/bin/bash.exe',
+    'C:/App/Git/bin/bash.exe',
+  ]) {
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  return 'bash';
+}
+function resolvePowerShell() {
+  for (const candidate of ['pwsh', 'powershell']) {
+    const probe = spawnSync(candidate, ['-NoProfile', '-Command', '$PSVersionTable.PSVersion.Major'], {
+      windowsHide: true,
+    });
+    if (!probe.error && probe.status === 0) return candidate;
+  }
+  return 'pwsh';
+}
+const bash = resolveGitBash();
+const psCommand = resolvePowerShell();
 
 function run(script, args, version, powershell = false) {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'tp-claude-version-gate-'));
@@ -29,7 +51,7 @@ function run(script, args, version, powershell = false) {
     if (process.platform === 'win32') {
       fs.writeFileSync(path.join(bin, 'claude.cmd'), '@echo off\r\necho %TEST_CLAUDE_VERSION%\r\n');
     }
-    const shell = powershell ? 'pwsh' : bash;
+    const shell = powershell ? psCommand : bash;
     const shellArgs = powershell
       ? ['-NoProfile', '-File', path.join(temp, script), ...args]
       : [path.join(temp, script), ...args];

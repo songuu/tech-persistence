@@ -2,7 +2,7 @@
 # Unified Windows installer for Tech Persistence.
 #
 # This is intentionally a thin orchestration layer. The Claude legacy,
-# Codex, and Claude plugin installers keep their own ownership boundaries;
+# Codex, Claude plugin, and Gemini installers keep their own ownership boundaries;
 # this script only selects and runs them consistently.
 
 param(
@@ -10,9 +10,11 @@ param(
     [switch]$Legacy,
     [switch]$Codex,
     [switch]$Plugin,
+    [switch]$Gemini,
     [switch]$SkipLegacy,
     [switch]$SkipCodex,
     [switch]$SkipPlugin,
+    [switch]$SkipGemini,
     [switch]$ImportClaude,
     [string]$SharedHomunculus,
     [switch]$AllowOutsideHome,
@@ -31,19 +33,21 @@ Usage:
   powershell -ExecutionPolicy Bypass -File .\install-all.ps1 -All
 
 Targets:
-  -All           Run modern Codex and Claude plugin installers.
+  -All           Run modern Codex, Claude plugin, and Gemini installers.
   -Legacy        Run .\install.ps1 -All only.
   -Codex         Run .\install-codex.ps1 -All only.
   -Plugin        Run .\install-plugin.ps1 -All only.
+  -Gemini        Run .\install-gemini.ps1 -All only.
 
 Filters:
   -SkipLegacy    Skip the legacy Claude Code installer.
   -SkipCodex     Skip the Codex installer.
   -SkipPlugin    Skip the Claude Code plugin installer.
+  -SkipGemini    Skip the Gemini installer.
 
 Options:
-  -ImportClaude          Forward to install-codex.ps1.
-  -SharedHomunculus <p>  Forward to install.ps1 and install-codex.ps1.
+  -ImportClaude          Forward to install-codex.ps1 and install-gemini.ps1.
+  -SharedHomunculus <p>  Forward to install.ps1, install-codex.ps1, and install-gemini.ps1.
   -AllowOutsideHome      Forward to shared-homunculus installers.
   -DryRun                Print child commands without executing them.
   -ContinueOnError       Run remaining installers after a failure, then exit non-zero.
@@ -120,18 +124,20 @@ if ($Help) {
     exit 0
 }
 
-$hasExplicitTarget = $Legacy -or $Codex -or $Plugin
+$hasExplicitTarget = $Legacy -or $Codex -or $Plugin -or $Gemini
 $runAll = $All -or (-not $hasExplicitTarget)
 
 $runLegacy = $Legacy
 $runCodex = $runAll -or $Codex
 $runPlugin = $runAll -or $Plugin
+$runGemini = $runAll -or $Gemini
 
 if ($SkipLegacy) { $runLegacy = $false }
 if ($SkipCodex) { $runCodex = $false }
 if ($SkipPlugin) { $runPlugin = $false }
+if ($SkipGemini) { $runGemini = $false }
 
-if (-not ($runLegacy -or $runCodex -or $runPlugin)) {
+if (-not ($runLegacy -or $runCodex -or $runPlugin -or $runGemini)) {
     Write-Error 'No installers selected. Remove skip flags or select at least one target.'
     exit 1
 }
@@ -147,8 +153,10 @@ if ($AllowOutsideHome) {
 }
 
 $codexInstallerArgs = @($sharedInstallerArgs)
+$geminiInstallerArgs = @($sharedInstallerArgs)
 if ($ImportClaude) {
     $codexInstallerArgs += '-ImportClaude'
+    $geminiInstallerArgs += '-ImportClaude'
 }
 
 $pluginInstallerArgs = @('-All')
@@ -172,6 +180,13 @@ if ($runCodex) {
 if ($runPlugin) {
     if (-not (Invoke-Installer 'Claude Code plugin install' 'install-plugin.ps1' $pluginInstallerArgs)) {
         $failures += 'install-plugin.ps1'
+        if (-not $ContinueOnError) { exit 1 }
+    }
+}
+
+if ($runGemini) {
+    if (-not (Invoke-Installer 'Gemini install' 'install-gemini.ps1' $geminiInstallerArgs)) {
+        $failures += 'install-gemini.ps1'
         if (-not $ContinueOnError) { exit 1 }
     }
 }

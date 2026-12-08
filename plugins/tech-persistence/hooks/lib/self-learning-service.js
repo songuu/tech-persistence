@@ -245,23 +245,25 @@ function bindProject(input, context) {
 }
 
 function untrustedRecordEntrypoint(policy) {
+  const explicitRuntime = String(process.env.TECH_PERSISTENCE_RUNTIME || '').trim().toLowerCase();
+  const isGemini = explicitRuntime === 'gemini' || explicitRuntime === 'antigravity';
   if (policy.entrypoint === 'mcp') {
     return {
-      actor_id: 'codex-mcp',
+      actor_id: isGemini ? 'gemini-mcp' : 'codex-mcp',
       code: 'SELF_LEARNING_MCP_AUTHORITY_FORBIDDEN',
       label: 'MCP',
-      source: 'codex_mcp',
-      runtime: 'codex',
+      source: isGemini ? 'gemini_mcp' : 'codex_mcp',
+      runtime: isGemini ? 'gemini' : 'codex',
       server_time: true,
     };
   }
   if (policy.entrypoint === 'cli') {
     return {
-      actor_id: 'codex-cli',
+      actor_id: isGemini ? 'gemini-cli' : 'codex-cli',
       code: 'SELF_LEARNING_CLI_AUTHORITY_FORBIDDEN',
       label: 'CLI',
-      source: 'codex_cli',
-      runtime: 'codex',
+      source: isGemini ? 'gemini_cli' : 'codex_cli',
+      runtime: isGemini ? 'gemini' : 'codex',
       server_time: true,
     };
   }

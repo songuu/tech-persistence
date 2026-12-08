@@ -11,6 +11,7 @@ const ORCHESTRATION_OWNERS = Object.freeze([
   'tp',
   'codex-host',
   'claude-host',
+  'gemini-host',
 ]);
 
 function nonEmptyString(value, label) {

@@ -409,6 +409,23 @@ function providerCommandSpec(options, key) {
   const specificEnv = process.env[`AGENT_LOOP_${key.toUpperCase()}_COMMAND`];
   if (specificEnv) return specificEnv;
 
+  const selectedRuntime = providerProfiles.profile(options, key).runtime;
+  if (selectedRuntime === 'gemini') {
+    return optionValue(options, 'gemini-command')
+      || process.env.AGENT_LOOP_GEMINI_COMMAND
+      || 'gemini';
+  }
+  if (selectedRuntime === 'codex') {
+    return optionValue(options, 'codex-command')
+      || process.env.AGENT_LOOP_CODEX_COMMAND
+      || 'codex';
+  }
+  if (selectedRuntime === 'claude') {
+    return optionValue(options, 'claude-command')
+      || process.env.AGENT_LOOP_CLAUDE_COMMAND
+      || 'claude';
+  }
+
   if (key === 'implementation') {
     return optionValue(options, 'codex-command')
       || process.env.AGENT_LOOP_CODEX_COMMAND
@@ -932,9 +949,20 @@ function extractProviderEnvelopeError(stdoutText) {
 }
 
 function normalizeReadOnlyOutput(input) {
-  return input.adapter === 'openai-compatible-chat'
-    ? externalRuntimeInvocation.normalizeOutput(input)
-    : runtimeAdapters.normalizeClaudeOutput(input);
+  if (input.adapter === 'openai-compatible-chat') {
+    return externalRuntimeInvocation.normalizeOutput(input);
+  }
+  if (input.adapter === 'gemini-print' || input.adapter === 'gemini-exec') {
+    return runtimeAdapters.normalizeGeminiOutput(input);
+  }
+  return runtimeAdapters.normalizeClaudeOutput(input);
+}
+
+function normalizeImplementationOutput(input) {
+  if (input && (input.adapter === 'gemini-exec' || input.adapter === 'gemini-print')) {
+    return runtimeAdapters.normalizeGeminiOutput(input);
+  }
+  return runtimeAdapters.normalizeCodexOutput(input);
 }
 
 function runValidatedCommand(label, decision, settings) {
@@ -1698,13 +1726,28 @@ function buildClaudeProviderInvocation(
   resumeRefs = {},
   artifacts = []
 ) {
-  if (providerProfiles.profile(options, providerKey).runtime === 'openai-compatible') {
+  const selectedProfile = providerProfiles.profile(options, providerKey);
+  if (selectedProfile.runtime === 'openai-compatible') {
     return externalRuntimeInvocation.buildInvocation(options, providerKey, runDir, prompt, schemaPath(schemaName), workdir, artifacts);
   }
-  const policy = nativeAdapterPolicy(options);
   const selectedSchemaPath = boolOption(options, 'skip-cli-schema')
     ? null
     : schemaPath(schemaName);
+  if (selectedProfile.runtime === 'gemini') {
+    return runtimeAdapters.buildProviderInvocation('gemini', {
+      launch: providerLaunch(options, providerKey),
+      mode: 'print',
+      cwd: workdir,
+      prompt,
+      schemaPath: selectedSchemaPath,
+      sessionId: resumeRefs.sessionId || resumeRefs.geminiSession || null,
+      env: {
+        TP_AGENT_RUN_DIR: path.resolve(runDir),
+        TP_AGENT_RUNS_DIR: path.dirname(path.resolve(runDir)),
+      },
+    });
+  }
+  const policy = nativeAdapterPolicy(options);
   return runtimeAdapters.buildProviderInvocation('claude', {
     launch: providerLaunch(options, providerKey),
     mode: policy.claude,
@@ -1731,6 +1774,24 @@ function buildCodexProviderInvocation(
   workdir = resolveWorkdir(options),
   resumeRefs = {}
 ) {
+  const selectedProfile = providerProfiles.profile(options, 'implementation');
+  const selectedSchemaPath = boolOption(options, 'skip-cli-schema')
+    ? null
+    : schemaPath('agent-handoff.schema.json');
+  if (selectedProfile.runtime === 'gemini') {
+    return runtimeAdapters.buildProviderInvocation('gemini', {
+      launch: providerLaunch(options, 'implementation'),
+      mode: 'exec',
+      cwd: workdir,
+      prompt,
+      schemaPath: selectedSchemaPath,
+      sessionId: resumeRefs.sessionId || resumeRefs.geminiSession || null,
+      env: {
+        TP_AGENT_RUN_DIR: path.resolve(runDir),
+        TP_AGENT_RUNS_DIR: path.dirname(path.resolve(runDir)),
+      },
+    });
+  }
   const policy = nativeAdapterPolicy(options);
   if (policy.codex === 'app-server') {
     throw new Error(
@@ -1738,9 +1799,6 @@ function buildCodexProviderInvocation(
       + 'agent-loop provider execution remains codex exec until the JSON-RPC canary is promoted.'
     );
   }
-  const selectedSchemaPath = boolOption(options, 'skip-cli-schema')
-    ? null
-    : schemaPath('agent-handoff.schema.json');
   return runtimeAdapters.buildProviderInvocation('codex', {
     launch: providerLaunch(options, 'implementation'),
     mode: policy.codex,
@@ -2063,7 +2121,8 @@ function prepareProviderAttempt(state, runDir, options, input) {
   const capabilityEvidence = rawCapabilityEvidence
     ? nativeExecutionControl.observedAdapterEvidence(
       input.providerKey,
-      rawCapabilityEvidence
+      rawCapabilityEvidence,
+      options
     )
     : null;
   const effectBaseline = captureWorktreeSnapshot(state.workdir, runDir);
@@ -2358,7 +2417,9 @@ function currentGitSha(workdir) {
 }
 
 function reviewProviderRef(options) {
-  if (providerProfiles.profile(options, 'review').runtime === 'openai-compatible') return 'openai-compatible:review:openai-compatible-chat';
+  const reviewRuntime = providerProfiles.profile(options, 'review').runtime;
+  if (reviewRuntime === 'openai-compatible') return 'openai-compatible:review:openai-compatible-chat';
+  if (reviewRuntime === 'gemini') return 'gemini:review:gemini-print';
   const policy = nativeAdapterPolicy(options);
   return `claude:review:claude-${policy.claude}`;
 }
@@ -2562,7 +2623,7 @@ function runSpecProvider(state, statePath, runDir, options) {
     prompt,
     'requirement-spec.schema.json',
     state.workdir,
-    providerResumeRefs(state, 'claude', 'spec', 'spec')
+    providerResumeRefs(state, providerProfiles.profile(options, 'spec').runtime, 'spec', 'spec')
   );
   const attempt = prepareProviderAttempt(state, runDir, options, {
     stage: 'spec',
@@ -2859,7 +2920,7 @@ function runImplementationProvider(state, statePath, runDir, options) {
     prompt,
     lastMessageFile,
     state.workdir,
-    providerResumeRefs(state, 'codex', 'implementation', 'implementation')
+    providerResumeRefs(state, providerProfiles.profile(options, 'implementation').runtime, 'implementation', 'implementation')
   );
   const attempt = prepareProviderAttempt(state, runDir, options, {
     stage: 'implementation',
@@ -2906,7 +2967,7 @@ function runImplementationProvider(state, statePath, runDir, options) {
     lastMessage: lastMessageText,
   }, () => {
     const runtimeOutput = providerStep('output-normalization', () => (
-      runtimeAdapters.normalizeCodexOutput({
+      normalizeImplementationOutput({
         stdout: result.stdout || '',
         lastMessage: lastMessageText,
         adapter: invocation.adapter,
@@ -3557,7 +3618,7 @@ function runReviewProvider(state, statePath, runDir, options) {
     prompt,
     'review-result.schema.json',
     state.workdir,
-    providerResumeRefs(state, 'claude', 'review', 'review'),
+    providerResumeRefs(state, providerProfiles.profile(options, 'review').runtime, 'review', 'review'),
     ['diff.patch', 'handoff.json', 'validation.json', 'spec.json']
   );
   const attempt = prepareProviderAttempt(state, runDir, options, {
@@ -3811,7 +3872,7 @@ function buildPipelineCtx() {
     buildNativeExecutionPlan,
     orchestrationOwner: nativeExecutionControl.orchestrationOwner,
     normalizeClaudeOutput: normalizeReadOnlyOutput,
-    normalizeCodexOutput: runtimeAdapters.normalizeCodexOutput,
+    normalizeCodexOutput: normalizeImplementationOutput,
     hashArtifact: providerProfiles.hash,
     isGitRepository,
     writeGitDiff,
@@ -6024,6 +6085,10 @@ Options:
   --validation-command <cmd>    Shell command to run after implementation. Repeatable.
   --claude-command <cmd>        Override spec/review provider command.
   --codex-command <cmd>         Override implementation provider command.
+  --gemini-command <cmd>        Override Gemini provider command.
+  --spec-provider <runtime>     Select spec provider runtime: claude | gemini.
+  --implementation-provider <r> Select implementation provider runtime: codex | gemini.
+  --review-provider <runtime>   Select review provider runtime: claude | gemini.
   --spec-command <cmd>          Override spec provider command.
   --external-stages <spec,review> Explicit read-only stages served by the external adapter.
   --external-runtime-config <path> Protected authority config binding endpoint/model/promotion/canary.

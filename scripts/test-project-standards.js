@@ -93,14 +93,16 @@ try {
     ]);
     assert.deepStrictEqual(catalog.retiredAssets, []);
     assert.deepStrictEqual(catalog.legacyMarkerHashes, {
-      entrypoint: { claude: [], codex: [] },
-      attributes: [],
+      entrypoint: { claude: [], codex: [], gemini: [] },
+      attributes: ['3fff935f3bbe22ff2829836453c73666fcd0638aa8bbcacfd5a864a881ab3dfd'],
     });
     for (const [installer, runtime] of [
       ['install.ps1', 'claude'],
       ['install.sh', 'claude'],
       ['install-codex.ps1', 'codex'],
       ['install-codex.sh', 'codex'],
+      ['install-gemini.ps1', 'gemini'],
+      ['install-gemini.sh', 'gemini'],
     ]) {
       const content = fs.readFileSync(path.join(repoRoot, installer), 'utf8');
       assert.ok(content.includes('project-standards.js'), `${installer} missing shared resolver`);
@@ -130,8 +132,11 @@ try {
     assert.ok(attributes.includes('# tech-persistence:project-standards:start'));
     assert.ok(attributes.includes('/.claude/**/*.md text eol=lf'));
     assert.ok(attributes.includes('/.codex/**/*.md text eol=lf'));
+    assert.ok(attributes.includes('/.gemini/**/*.md text eol=lf'));
     assert.ok(attributes.includes('/.claude/project-standards.json text eol=lf'));
     assert.ok(attributes.includes('/.codex/project-standards.json text eol=lf'));
+    assert.ok(attributes.includes('/.gemini/project-standards.json text eol=lf'));
+    assert.ok(attributes.includes('/GEMINI.md text eol=lf'));
     assert.ok(attributes.trimEnd().endsWith('# tech-persistence:project-standards:end'));
     assert.ok(
       fs.readFileSync(path.join(repoRoot, 'install.sh'), 'utf8').includes('hook-exit-codes.md'),
@@ -1014,6 +1019,46 @@ try {
     assert.ok(payload.evidence.length > 0);
     assert.strictEqual(fs.existsSync(path.join(projectRoot, '.claude')), false);
     assert.strictEqual(fs.existsSync(path.join(projectRoot, '.codex')), false);
+    assert.strictEqual(fs.existsSync(path.join(projectRoot, '.gemini')), false);
+  });
+
+  test('installs and validates Gemini and tri-runtime (--runtime all) projections cleanly', () => {
+    const sourceRoot = path.join(tempRoot, 'tri-runtime-source');
+    const projectRoot = path.join(tempRoot, 'tri-runtime-project');
+    createCanonicalSource(sourceRoot);
+    write(path.join(projectRoot, 'CLAUDE.md'), '# Claude\n');
+    write(path.join(projectRoot, 'AGENTS.md'), '# Codex\n');
+    write(path.join(projectRoot, 'GEMINI.md'), '# Gemini\n');
+    writeJson(path.join(projectRoot, 'package.json'), { dependencies: { express: '^5.0.0' } });
+
+    const installResult = installProjectStandards({
+      projectRoot,
+      sourceRoot,
+      runtime: 'all',
+      profiles: 'auto',
+    });
+    assert.deepStrictEqual(Object.keys(installResult.results).sort(), ['claude', 'codex', 'gemini']);
+
+    const geminiEntry = fs.readFileSync(path.join(projectRoot, 'GEMINI.md'), 'utf8');
+    assert.ok(geminiEntry.includes('<!-- tech-persistence:project-standards:start -->'));
+    assert.ok(geminiEntry.includes('.gemini/project-standards.json'));
+    assert.ok(geminiEntry.includes('Gemini must read that manifest'));
+
+    const geminiAudit = fs.readFileSync(
+      path.join(projectRoot, '.gemini', 'commands', 'project-audit.md'),
+      'utf8'
+    );
+    assert.ok(geminiAudit.includes('Read .gemini/project-standards.json and GEMINI.md.'));
+    assert.ok(geminiAudit.includes('Compare .codex/project-standards.json and AGENTS.md.'));
+
+    for (const runtime of ['claude', 'codex', 'gemini']) {
+      const validation = validateProjectStandards({ projectRoot, sourceRoot, runtime });
+      assert.strictEqual(validation.valid, true, `${runtime} validation failed: ${JSON.stringify(validation.issues)}`);
+    }
+
+    const attributes = fs.readFileSync(path.join(projectRoot, '.gitattributes'), 'utf8');
+    assert.ok(attributes.includes('/.gemini/project-standards.json text eol=lf'));
+    assert.ok(attributes.includes('/GEMINI.md text eol=lf'));
   });
 
   console.log(`\n[OK] ${passed} project standards tests passed`);

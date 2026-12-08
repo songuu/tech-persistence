@@ -38,7 +38,7 @@
         "event_hash": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
         "event_type": { "type": "string", "enum": ["user.prompt", "user.feedback", "user.correction", "user.approval", "tool.request", "tool.result", "task.result", "system.lifecycle"] },
         "signal_strength": { "type": "string", "enum": ["explicit", "weak", "inferred"] },
-        "source": { "type": "string", "enum": ["claude_hook", "codex_cli", "codex_mcp", "agent_loop", "legacy_unverified"] },
+        "source": { "type": "string", "enum": ["claude_hook", "codex_cli", "codex_mcp", "gemini_hook", "gemini_cli", "gemini_mcp", "agent_loop", "legacy_unverified"] },
         "source_assurance": { "type": "string", "enum": ["verified", "explicit", "observed", "legacy_unverified"] },
         "status": { "type": "string", "enum": ["observed", "succeeded", "failed", "blocked", "unknown"] },
         "final_disposition": { "type": "string", "enum": ["accepted", "rejected", "reverted", "superseded", "unknown"] },

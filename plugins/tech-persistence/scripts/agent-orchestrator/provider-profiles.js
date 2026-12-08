@@ -30,12 +30,45 @@ const PROFILES = {
     documentedMaturity: 'stable',
     providerKey: 'review',
   },
+  'gemini-spec-reasoning-v1': {
+    id: 'gemini-spec-reasoning-v1',
+    runtime: 'gemini',
+    adapter: 'gemini-print',
+    capabilities: ['stdin', 'structured-output', 'repo-read'],
+    documentedMaturity: 'stable',
+    providerKey: 'spec',
+  },
+  'gemini-implementation-coding-v1': {
+    id: 'gemini-implementation-coding-v1',
+    runtime: 'gemini',
+    adapter: 'gemini-exec',
+    capabilities: ['stdin', 'structured-output', 'repo-read', 'workspace-write'],
+    documentedMaturity: 'stable',
+    providerKey: 'implementation',
+  },
+  'gemini-review-independent-v1': {
+    id: 'gemini-review-independent-v1',
+    runtime: 'gemini',
+    adapter: 'gemini-print',
+    capabilities: ['stdin', 'structured-output', 'repo-read'],
+    documentedMaturity: 'stable',
+    providerKey: 'review',
+  },
+};
+
+const GEMINI_PROFILES = {
+  spec: 'gemini-spec-reasoning-v1',
+  implementation: 'gemini-implementation-coding-v1',
+  review: 'gemini-review-independent-v1',
 };
 
 function profileId(options, key) {
   if (['spec', 'review'].includes(key) && require('./external-runtime-config').stages(options).includes(key)) return `external-readonly-${key}-v1`;
   const requested = options && options[`${key}-profile`];
-  return requested && PROFILES[requested] ? requested : DEFAULT_PROFILES[key];
+  if (requested && PROFILES[requested]) return requested;
+  const requestedProvider = options && String(options[`${key}-provider`] || '').trim().toLowerCase();
+  if (requestedProvider === 'gemini' && GEMINI_PROFILES[key]) return GEMINI_PROFILES[key];
+  return DEFAULT_PROFILES[key];
 }
 
 function profile(options, key) {

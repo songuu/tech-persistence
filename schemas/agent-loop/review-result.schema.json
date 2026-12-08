@@ -79,7 +79,7 @@
                 "uniqueItems": true,
                 "items": {
                   "type": "string",
-                  "enum": ["claude-code", "codex"]
+                  "enum": ["claude-code", "codex", "gemini"]
                 }
               }
             },

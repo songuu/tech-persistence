@@ -15,7 +15,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"C:/Users/Administrator/.claude/skills/continuous-learning/hooks/inject-context.js\" || true",
+            "command": "node \"./scripts/inject-context.js\" || true",
             "timeout": 5
           }
         ]
@@ -27,7 +27,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"C:/Users/Administrator/.claude/skills/continuous-learning/hooks/observe.js\" pre || true",
+            "command": "node \"./scripts/observe.js\" pre || true",
             "timeout": 2
           }
         ]
@@ -39,7 +39,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"C:/Users/Administrator/.claude/skills/continuous-learning/hooks/observe.js\" post || true",
+            "command": "node \"./scripts/observe.js\" post || true",
             "timeout": 2
           }
         ]
@@ -51,7 +51,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"C:/Users/Administrator/.claude/skills/continuous-learning/hooks/evaluate-session.js\" || true",
+            "command": "node \"./scripts/evaluate-session.js\" || true",
             "timeout": 10
           }
         ]
@@ -63,7 +63,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"C:/Users/Administrator/.claude/skills/continuous-learning/hooks/prompt-submit.js\"",
+            "command": "node \"./scripts/prompt-submit.js\"",
             "timeout": 5,
             "onFailure": "block"
           }

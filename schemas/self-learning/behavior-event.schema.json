@@ -25,8 +25,8 @@
         "role": { "type": ["string", "null"], "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@-]{0,255}$" }
       }
     },
-    "runtime": { "type": "string", "enum": ["claude", "codex", "unknown"] },
-    "source": { "type": "string", "enum": ["claude_hook", "codex_cli", "codex_mcp", "agent_loop", "legacy_unverified"] },
+    "runtime": { "type": "string", "enum": ["claude", "codex", "gemini", "unknown"] },
+    "source": { "type": "string", "enum": ["claude_hook", "codex_cli", "codex_mcp", "gemini_hook", "gemini_cli", "gemini_mcp", "agent_loop", "legacy_unverified"] },
     "source_assurance": { "type": "string", "enum": ["verified", "explicit", "observed", "legacy_unverified"] },
     "scope": {
       "type": "object",

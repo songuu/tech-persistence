@@ -23,6 +23,6 @@ Use this skill when the user asks to run the migrated source command `learn`.
 
 ## 禁止旁路
 
-- 不直接写 `.Codex/rules/`、`.claude/rules/`、AGENTS.md、CLAUDE.md、Memory 或 instinct。
+- 不直接写 `.codex/rules/`、`.claude/rules/`、`.gemini/rules/`、AGENTS.md、CLAUDE.md、GEMINI.md、Memory 或 instinct。
 - 不因 `--auto`、高置信度或重复观察而执行 approve、promote 或 publish。
 - 缺稳定来源、最终处置或验证时只报告 needs-review，不回退到旧写入路径。

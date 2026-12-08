@@ -11,7 +11,9 @@ const {
   validateIdentifier,
 } = require('./self-learning-canonical');
 const {
+  normalizeAcceptanceConfirmationSemantic,
   parseAcceptanceConfirmationControl,
+  parseCanonicalNativeControl,
 } = require('./acceptance-user-confirmation-control');
 
 const EVIDENCE_REF_SCHEMA_VERSION = 'self-learning-evidence-ref-v1';
@@ -20,10 +22,19 @@ const IDEMPOTENCY_RE = /^idem:[a-f0-9]{64}$/;
 const MAX_DETAILS_BYTES = 16 * 1024;
 const MAX_SUMMARY_CHARS = 1200;
 
-const RUNTIMES = new Set(['claude', 'codex', 'unknown']);
+const RUNTIMES = new Set(['claude', 'codex', 'gemini', 'unknown']);
 const ACTOR_KINDS = new Set(['user', 'agent', 'tool', 'runtime', 'system']);
 const SCOPE_LEVELS = new Set(['session', 'task', 'project', 'global', 'team']);
-const SOURCES = new Set(['claude_hook', 'codex_cli', 'codex_mcp', 'agent_loop', 'legacy_unverified']);
+const SOURCES = new Set([
+  'claude_hook',
+  'codex_cli',
+  'codex_mcp',
+  'gemini_hook',
+  'gemini_cli',
+  'gemini_mcp',
+  'agent_loop',
+  'legacy_unverified',
+]);
 const ASSURANCES = new Set(['verified', 'explicit', 'observed', 'legacy_unverified']);
 const FACT_STATUSES = new Set(['fact', 'inference', 'unknown']);
 const SIGNAL_STRENGTHS = new Set(['explicit', 'weak', 'inferred']);
@@ -266,8 +277,8 @@ function normalizeEventInput(input, persistedOnly) {
   }
   if (['user.feedback', 'user.correction'].includes(eventType)
       && signalStrength === 'explicit'
-      && source !== 'codex_cli') {
-    throw new Error(`${source} self-report cannot assert explicit ${eventType}; use the trusted codex_cli entry`);
+      && !['codex_cli', 'gemini_cli', 'gemini_hook'].includes(source)) {
+    throw new Error(`${source} self-report cannot assert explicit ${eventType}; use a trusted native host entry`);
   }
   const factStatus = normalizeEnum(input.fact_status, FACT_STATUSES, 'fact_status');
   const status = normalizeEnum(input.status, EVENT_STATUSES, 'status');
@@ -481,12 +492,275 @@ function adaptClaudeHookEvent(payload, context = {}) {
   });
 }
 
+function parseGeminiNativePromptControl(prompt) {
+  const decoded = parseCanonicalNativeControl(prompt);
+  if (decoded.status !== 'canonical') return decoded;
+  const semantic = decoded.semantic;
+  if (!semantic || typeof semantic !== 'object' || Array.isArray(semantic)) {
+    return { status: 'invalid', reason: 'control-shape-invalid' };
+  }
+  if (semantic.action === 'confirm-acceptance') {
+    return normalizeAcceptanceConfirmationSemantic(semantic);
+  }
+  try {
+    if (semantic.action === 'remember') {
+      assertExactKeys(semantic, ['action', 'body'], 'remember control');
+      if (typeof semantic.body !== 'string' || !semantic.body.trim() || /[\r\n]/.test(semantic.body)) {
+        return { status: 'invalid', reason: 'control-remember-body-invalid' };
+      }
+      return {
+        status: 'control',
+        event_type: 'user.prompt',
+        final_disposition: 'accepted',
+        details: { action: 'remember', body: semantic.body },
+        semantic: { action: 'remember', body: semantic.body },
+      };
+    }
+    if (semantic.action === 'feedback') {
+      assertExactKeys(semantic, ['accepted', 'action', 'summary'], 'feedback control');
+      if (typeof semantic.accepted !== 'boolean' || typeof semantic.summary !== 'string' || !semantic.summary.trim()) {
+        return { status: 'invalid', reason: 'control-feedback-invalid' };
+      }
+      return {
+        status: 'control',
+        event_type: 'user.feedback',
+        final_disposition: semantic.accepted ? 'accepted' : 'rejected',
+        details: { accepted: semantic.accepted, action: 'feedback', summary: boundedSummary(semantic.summary) },
+        semantic,
+      };
+    }
+    if (semantic.action === 'correct') {
+      assertExactKeys(semantic, ['action', 'summary'], 'correction control');
+      if (typeof semantic.summary !== 'string' || !semantic.summary.trim()) {
+        return { status: 'invalid', reason: 'control-correction-invalid' };
+      }
+      return {
+        status: 'control',
+        event_type: 'user.correction',
+        final_disposition: 'accepted',
+        details: { action: 'correct', summary: boundedSummary(semantic.summary) },
+        semantic,
+      };
+    }
+    if (semantic.action === 'approve') {
+      assertExactKeys(semantic, ['accepted', 'action', 'candidate_hash', 'candidate_id'], 'approval control');
+      validateHash(semantic.candidate_hash, 'candidate_hash');
+      validateIdentifier(semantic.candidate_id, 'candidate_id');
+      if (typeof semantic.accepted !== 'boolean') {
+        return { status: 'invalid', reason: 'control-approval-invalid' };
+      }
+      return {
+        status: 'control',
+        event_type: 'user.approval',
+        final_disposition: semantic.accepted ? 'accepted' : 'rejected',
+        details: { ...semantic },
+        semantic,
+      };
+    }
+  } catch {
+    return { status: 'invalid', reason: 'control-shape-invalid' };
+  }
+  return { status: 'invalid', reason: 'control-action-invalid' };
+}
+
+function adaptGeminiHookEvent(payload, context = {}) {
+  assertObject(payload, 'Gemini hook payload');
+  const rawHook = payload.hook_event_name || payload.hookEventName || context.hook_event_name || '';
+  const hookMap = {
+    BeforeAgent: 'UserPromptSubmit',
+    PreInvocation: 'UserPromptSubmit',
+    UserPromptSubmit: 'UserPromptSubmit',
+    BeforeTool: 'PreToolUse',
+    PreToolUse: 'PreToolUse',
+    AfterTool: 'PostToolUse',
+    PostToolUse: 'PostToolUse',
+    AfterAgent: 'Stop',
+    PostInvocation: 'Stop',
+    Stop: 'Stop',
+    SessionEnd: 'SessionEnd',
+  };
+  const hookName = hookMap[rawHook];
+  if (!hookName) {
+    throw new Error(`unsupported Gemini hook: ${String(rawHook)}`);
+  }
+  const sessionId = firstDefined(
+    payload.session_id,
+    payload.sessionId,
+    payload.conversationId,
+    context.session_id
+  );
+  const turnRef = firstDefined(
+    payload.turn_id,
+    payload.turnId,
+    payload.invocationNum !== undefined ? `inv-${payload.invocationNum}` : null,
+    payload.executionNum !== undefined ? `exec-${payload.executionNum}` : null,
+    context.turn_ref
+  ) || null;
+  const toolCallObj = payload.toolCall && typeof payload.toolCall === 'object' ? payload.toolCall : null;
+  let sourceEventId = context.source_event_id;
+  if (!sourceEventId) {
+    if (hookName === 'UserPromptSubmit') {
+      sourceEventId = firstDefined(
+        payload.prompt_id,
+        payload.promptId,
+        turnRef && sessionId ? `${sessionId}:${turnRef}:prompt` : null
+      );
+    } else if (hookName === 'PreToolUse' || hookName === 'PostToolUse') {
+      const toolId = firstDefined(
+        payload.tool_use_id,
+        payload.toolUseId,
+        toolCallObj && toolCallObj.id,
+        payload.stepIdx !== undefined ? `step-${payload.stepIdx}` : null
+      );
+      sourceEventId = toolId && sessionId ? `${sessionId}:${toolId}` : toolId;
+    } else {
+      sourceEventId = firstDefined(
+        payload.stop_id,
+        payload.stopId,
+        turnRef && sessionId ? `${sessionId}:${turnRef}:${hookName.toLowerCase()}` : null
+      );
+    }
+  }
+  if (!sourceEventId) throw new Error(`${rawHook} requires a stable source_event_id`);
+
+  const projectId = context.project_id || payload.project_id;
+  const taskRef = context.task_ref === undefined ? (payload.task_ref || null) : context.task_ref;
+  const occurredAt = context.occurred_at || payload.timestamp || payload.occurred_at || new Date().toISOString();
+  const base = {
+    source_event_id: sourceEventId,
+    project_id: projectId,
+    session_id: sessionId,
+    task_ref: taskRef,
+    turn_ref: turnRef,
+    runtime: 'gemini',
+    source: 'gemini_hook',
+    source_assurance: 'observed',
+    scope: taskRef ? { level: 'task', id: taskRef } : { level: 'session', id: sessionId },
+    fact_status: 'fact',
+    evidence_refs: [],
+    occurred_at: occurredAt,
+  };
+
+  if (hookName === 'UserPromptSubmit') {
+    const prompt = firstDefined(
+      payload.prompt,
+      payload.lastUserInput,
+      payload.user_prompt,
+      payload.userPrompt,
+      payload.input,
+      payload.message,
+      payload.text
+    );
+    const control = parseGeminiNativePromptControl(prompt);
+    if (control.status === 'invalid') {
+      const error = new Error(control.reason);
+      error.code = 'SELF_LEARNING_CONTROL_INVALID';
+      throw error;
+    }
+    if (control.status === 'control') {
+      return createBehaviorEvent({
+        ...base,
+        parent_event_id: null,
+        actor: { kind: 'user', id: 'user', role: null },
+        source_assurance: 'explicit',
+        event_type: control.event_type,
+        signal_strength: 'explicit',
+        status: 'observed',
+        final_disposition: control.final_disposition,
+        details: control.details,
+        input_value: control.semantic,
+        output_value: null,
+      });
+    }
+    return createBehaviorEvent({
+      ...base,
+      parent_event_id: null,
+      actor: { kind: 'user', id: 'user', role: null },
+      event_type: 'user.prompt',
+      signal_strength: 'explicit',
+      status: 'observed',
+      final_disposition: 'unknown',
+      details: { summary: boundedSummary(prompt) },
+      input_value: prompt,
+      output_value: null,
+    });
+  }
+
+  if (hookName === 'PreToolUse' || hookName === 'PostToolUse') {
+    const isPost = hookName === 'PostToolUse';
+    const toolName = firstDefined(
+      payload.tool_name,
+      payload.toolName,
+      toolCallObj && toolCallObj.name,
+      payload.name
+    ) || 'unknown';
+    const toolInput = firstDefined(
+      payload.tool_args,
+      payload.toolArgs,
+      toolCallObj && toolCallObj.args,
+      claudeToolInput(payload)
+    );
+    const toolOutput = claudeToolOutput(payload);
+    const parentEventId = isPost ? deriveBehaviorEventIdentity({
+      project_id: projectId,
+      runtime: 'gemini',
+      source: 'gemini_hook',
+      source_event_id: sourceEventId,
+      event_type: 'tool.request',
+    }).event_id : null;
+    const status = isPost
+      ? (payload.error ? 'failed' : explicitStatus(payload))
+      : 'observed';
+    return createBehaviorEvent({
+      ...base,
+      parent_event_id: parentEventId,
+      actor: isPost
+        ? { kind: 'tool', id: 'gemini-tool', role: null }
+        : { kind: 'agent', id: 'gemini', role: null },
+      event_type: isPost ? 'tool.result' : 'tool.request',
+      signal_strength: 'weak',
+      status,
+      final_disposition: 'unknown',
+      details: {
+        hook_event_name: rawHook,
+        tool: boundedSummary(toolName) || 'unknown',
+        input_summary: boundedSummary(toolInput),
+        output_summary: isPost ? boundedSummary(toolOutput) : null,
+      },
+      input_value: toolInput,
+      output_value: isPost ? toolOutput : null,
+    });
+  }
+
+  return createBehaviorEvent({
+    ...base,
+    parent_event_id: null,
+    actor: { kind: 'runtime', id: 'gemini', role: null },
+    event_type: 'system.lifecycle',
+    signal_strength: 'weak',
+    status: payload.error ? 'failed' : 'observed',
+    final_disposition: 'unknown',
+    details: {
+      hook_event_name: rawHook,
+      reason: boundedSummary(firstDefined(payload.reason, payload.terminationReason)),
+    },
+    input_value: null,
+    output_value: null,
+  });
+}
+
 function adaptExplicitBehaviorEvent(input) {
   assertObject(input, 'explicit behavior input');
   if (!input.source_event_id) throw new Error('explicit behavior input requires source_event_id');
   const taskRef = input.task_ref === undefined ? null : input.task_ref;
   const eventType = input.event_type;
-  const source = input.source || (input.runtime === 'codex' ? 'codex_cli' : 'legacy_unverified');
+  const source = input.source || (
+    input.runtime === 'codex'
+      ? 'codex_cli'
+      : input.runtime === 'gemini'
+        ? 'gemini_cli'
+        : 'legacy_unverified'
+  );
   const explicitUserEvent = typeof eventType === 'string' && eventType.startsWith('user.');
   return createBehaviorEvent({
     source_event_id: input.source_event_id,
@@ -517,10 +791,13 @@ function adaptExplicitBehaviorEvent(input) {
 
 function managedRuntime(input) {
   const nativeRuntime = input.result && input.result.native && input.result.native.runtime;
-  if (nativeRuntime === 'claude' || nativeRuntime === 'codex') return nativeRuntime;
+  if (nativeRuntime === 'claude' || nativeRuntime === 'codex' || nativeRuntime === 'gemini') {
+    return nativeRuntime;
+  }
   const refs = input.result && input.result.runtimeRefs || {};
   if (refs.codexThread) return 'codex';
   if (refs.claudeSession) return 'claude';
+  if (refs.geminiSession) return 'gemini';
   throw new Error('managed runtime evidence has no supported runtime identity');
 }
 function evidenceScope(taskRef) {
@@ -589,7 +866,11 @@ function adaptManagedRuntimeEvent(input) {
   const acceptance = assertObject(input.acceptance, 'managed acceptance');
   const runtime = managedRuntime(input);
   const runtimeRefs = result.runtimeRefs || {};
-  const sessionId = input.session_id || runtimeRefs.codexThread || runtimeRefs.claudeSession;
+  const sessionId = input.session_id
+    || runtimeRefs.codexThread
+    || runtimeRefs.claudeSession
+    || runtimeRefs.geminiSession
+    || runtimeRefs.sessionId;
   const evidence = buildManagedRuntimeEvidenceRefs(input);
   const accepted = acceptance.accepted === true
     && result.native && result.native.nativeAccepted === true
@@ -648,7 +929,7 @@ function adaptLegacyObservation(observation, context = {}) {
     actor: phase === 'pre'
       ? { kind: 'agent', id: 'legacy-agent', role: null }
       : { kind: 'tool', id: 'legacy-tool', role: null },
-    runtime: observation.runtime === 'claude' || observation.runtime === 'codex' ? observation.runtime : 'unknown',
+    runtime: ['claude', 'codex', 'gemini'].includes(observation.runtime) ? observation.runtime : 'unknown',
     source: 'legacy_unverified',
     source_assurance: 'legacy_unverified',
     scope: { level: 'session', id: sessionId },
@@ -678,6 +959,17 @@ function trustedUserAuthorityKind(event) {
       && event.event_type.startsWith('user.')) {
     return 'codex_cli';
   }
+  if ((event.source === 'gemini_cli' || event.source === 'gemini_hook')
+      && event.source_assurance === 'explicit'
+      && typeof event.event_type === 'string'
+      && event.event_type.startsWith('user.')) {
+    return 'gemini_native';
+  }
+  if (event.source === 'gemini_hook'
+      && event.source_assurance === 'observed'
+      && event.event_type === 'user.prompt') {
+    return 'gemini_prompt';
+  }
   if (event.source === 'claude_hook'
       && event.source_assurance === 'observed'
       && event.event_type === 'user.prompt') {
@@ -696,12 +988,12 @@ function isTrustedUserAuthorityEvent(input, purpose = 'general') {
     ? normalizeBehaviorEvent(input) : createBehaviorEvent(input);
   const authorityKind = trustedUserAuthorityKind(event);
   if (purpose === 'approval') {
-    return ['codex_cli', 'claude_prompt'].includes(authorityKind)
+    return ['codex_cli', 'claude_prompt', 'gemini_native', 'gemini_prompt'].includes(authorityKind)
       && event.event_type === 'user.approval';
   }
   if (purpose === 'memory') {
     return event.event_type === 'user.prompt'
-      && (authorityKind === 'claude_prompt' || authorityKind === 'codex_cli');
+      && ['claude_prompt', 'codex_cli', 'gemini_native', 'gemini_prompt'].includes(authorityKind);
   }
   return authorityKind !== null;
 }
@@ -785,6 +1077,7 @@ module.exports = {
   SIGNAL_STRENGTHS,
   SOURCES,
   adaptClaudeHookEvent,
+  adaptGeminiHookEvent,
   adaptExplicitBehaviorEvent,
   adaptLegacyObservation,
   adaptManagedRuntimeEvent,

@@ -76,8 +76,8 @@ function schedulerGoalLeaseBinding(existing, runId) {
       `Goal lease run conflict: expected ${expectedRunId}, current ${leaseRunId}`
     );
   }
-  if (lease.ownerRuntime !== 'codex' && lease.ownerRuntime !== 'claude') {
-    throw new Error('Goal lease ownerRuntime must be codex or claude');
+  if (lease.ownerRuntime !== 'codex' && lease.ownerRuntime !== 'claude' && lease.ownerRuntime !== 'gemini') {
+    throw new Error('Goal lease ownerRuntime must be codex, claude, or gemini');
   }
   const objectiveHash = hash(lease.objectiveHash, 'Goal lease objective hash');
   const hostRef = nonEmptyString(lease.hostRef, 'Goal lease host ref');

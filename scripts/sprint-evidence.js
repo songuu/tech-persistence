@@ -18,6 +18,7 @@ const {
 } = require('./lib/codex-transcript-postgres');
 const { loadEnvFile } = require('./sync-codex-transcripts');
 const { redactSensitiveText } = require('./lib/redaction');
+const { sourceAdapter } = require('./lib/transcript-source-adapters');
 
 const MAX_JSON_BYTES = 1024 * 1024;
 const MAX_SESSION_FILES = 20_000;
@@ -304,9 +305,105 @@ function readTranscriptConfig(configPath) {
   return value;
 }
 
+function findGeminiTranscript(geminiHome, sessionId) {
+  const directBrain = path.join(
+    geminiHome,
+    'antigravity',
+    'brain',
+    sessionId,
+    '.system_generated',
+    'logs',
+    'transcript.jsonl'
+  );
+  try {
+    const stat = fs.lstatSync(directBrain);
+    if (stat.isFile() && !stat.isSymbolicLink()) return directBrain;
+  } catch (error) {
+    if (!error || error.code !== 'ENOENT') throw error;
+  }
+
+  const searchRoots = [
+    path.join(geminiHome, 'sessions'),
+    path.join(geminiHome, 'tmp'),
+    path.join(geminiHome, 'antigravity', 'brain'),
+  ];
+  let visited = 0;
+  const matches = [];
+  for (const root of searchRoots) {
+    let rootStat;
+    try {
+      rootStat = fs.lstatSync(root);
+    } catch (error) {
+      if (error && error.code === 'ENOENT') continue;
+      throw error;
+    }
+    if (!rootStat.isDirectory() || rootStat.isSymbolicLink()) continue;
+    const queue = [root];
+    while (queue.length > 0) {
+      const current = queue.shift();
+      for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
+        visited += 1;
+        if (visited > MAX_SESSION_FILES) throw new Error('Gemini session inventory exceeds evidence limit');
+        const full = path.join(current, entry.name);
+        if (entry.isDirectory() && !entry.isSymbolicLink()) {
+          queue.push(full);
+        } else if (entry.isFile() && entry.name.endsWith('.jsonl')) {
+          if (entry.name.includes(sessionId) || full.includes(`${path.sep}${sessionId}${path.sep}`)) {
+            if (!entry.name.endsWith('transcript_full.jsonl')) matches.push(full);
+          }
+        }
+      }
+    }
+  }
+  if (matches.length !== 1) return null;
+  return matches[0];
+}
+
+async function inspectGeminiHostTranscript({ env, home, configPath, sessionId }) {
+  const geminiHome = path.resolve(env.GEMINI_HOME || path.join(home, '.gemini'));
+  const transcriptFile = findGeminiTranscript(geminiHome, sessionId);
+  if (!transcriptFile) {
+    return { status: 'not-found', runtime: 'gemini', sessionId, eventCount: 0, lastSyncedAt: null, evidence: [] };
+  }
+  const adapter = sourceAdapter('gemini-jsonl-v1');
+  const snapshot = await adapter.stream(transcriptFile);
+  const transcriptId = `gemini:${snapshot.pathHash.slice(0, 24)}`;
+  const evidence = [`transcript:${transcriptId}`];
+  const resolvedConfig = path.resolve(configPath || env.TECH_PERSISTENCE_CONFIG
+    || path.join(home, '.tech-persistence', 'config.json'));
+  let syncConfig;
+  try {
+    syncConfig = readTranscriptConfig(resolvedConfig);
+  } catch {
+    return { status: 'config-invalid', runtime: 'gemini', sessionId, eventCount: null, lastSyncedAt: null, evidence };
+  }
+  if (!syncConfig) {
+    return {
+      status: 'local-only',
+      runtime: 'gemini',
+      sessionId,
+      eventCount: snapshot.eventCount,
+      lastSyncedAt: null,
+      evidence,
+    };
+  }
+  return {
+    status: 'postgres-pending',
+    runtime: 'gemini',
+    sessionId,
+    eventCount: snapshot.eventCount,
+    lastSyncedAt: null,
+    evidence,
+  };
+}
+
 async function inspectHostTranscriptDefault({ env, home, configPath }) {
   const sessionId = env.CODEX_SESSION_ID || null;
   if (!sessionId) {
+    const geminiSessionId = env.GEMINI_SESSION_ID || env.ANTIGRAVITY_CONVERSATION_ID || null;
+    if (geminiSessionId) {
+      return inspectGeminiHostTranscript({ env, home, configPath, sessionId: geminiSessionId });
+    }
     return { status: 'not-found', sessionId: null, eventCount: 0, lastSyncedAt: null, evidence: [] };
   }
   const codexHome = path.resolve(env.CODEX_HOME || path.join(home, '.codex'));

@@ -31,7 +31,7 @@
     "runtimeRefs": { "$ref": "#/$defs/runtimeRefs" },
     "orchestrationOwner": {
       "type": "string",
-      "enum": ["tp", "codex-host", "claude-host"]
+      "enum": ["tp", "codex-host", "claude-host", "gemini-host"]
     },
     "intent": {
       "type": "string",

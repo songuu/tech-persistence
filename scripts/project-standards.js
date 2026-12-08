@@ -6,6 +6,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { convertCodexText } = require('./install-codex-text-asset');
+const { convertGeminiText } = require('./lib/runtime-text-projection');
 const {
   marketplaceExpectationFromRaw,
   publishTextCompareAndSwap,
@@ -29,9 +30,32 @@ const PROFILE_ORDER = [
   'unknown',
 ];
 const PROFILE_SET = new Set(PROFILE_ORDER);
-const RUNTIMES = new Set(['claude', 'codex']);
+const RUNTIMES = new Set(['claude', 'codex', 'gemini']);
+const RUNTIME_METADATA = Object.freeze({
+  claude: Object.freeze({
+    dir: '.claude',
+    entrypoint: 'CLAUDE.md',
+    name: 'Claude Code',
+    siblingDir: '.codex',
+    siblingEntrypoint: 'AGENTS.md',
+  }),
+  codex: Object.freeze({
+    dir: '.codex',
+    entrypoint: 'AGENTS.md',
+    name: 'Codex',
+    siblingDir: '.claude',
+    siblingEntrypoint: 'CLAUDE.md',
+  }),
+  gemini: Object.freeze({
+    dir: '.gemini',
+    entrypoint: 'GEMINI.md',
+    name: 'Gemini',
+    siblingDir: '.codex',
+    siblingEntrypoint: 'AGENTS.md',
+  }),
+});
 const IGNORED_DIRECTORIES = new Set([
-  '.git', '.claude', '.codex', '.agents', '.cursor', '.idea', '.vscode',
+  '.git', '.claude', '.codex', '.gemini', '.agents', '.cursor', '.idea', '.vscode',
   'node_modules', 'dist', 'build', 'coverage', '.next', '.nuxt', '.venv', 'venv',
   '__pycache__', 'target', 'vendor',
 ]);
@@ -624,10 +648,11 @@ function loadProjectStandardsCatalog(sourceRoot = path.resolve(__dirname, '..', 
     const markers = catalog.legacyMarkerHashes;
     if (!isPlainObject(markers)) throw new Error('project standards catalog legacyMarkerHashes must be an object');
     assertExactObjectKeys(markers, ['entrypoint', 'attributes'], [], 'legacyMarkerHashes');
-    assertExactObjectKeys(markers.entrypoint, ['claude', 'codex'], [], 'legacyMarkerHashes.entrypoint');
+    assertExactObjectKeys(markers.entrypoint, ['claude', 'codex'], ['gemini'], 'legacyMarkerHashes.entrypoint');
     for (const [label, hashes] of [
       ['entrypoint/claude', markers.entrypoint.claude],
       ['entrypoint/codex', markers.entrypoint.codex],
+      ...(markers.entrypoint.gemini !== undefined ? [['entrypoint/gemini', markers.entrypoint.gemini]] : []),
       ['attributes', markers.attributes],
     ]) {
       if (!Array.isArray(hashes) || new Set(hashes).size !== hashes.length
@@ -740,24 +765,25 @@ function loadProjectStandardsCatalog(sourceRoot = path.resolve(__dirname, '..', 
   return catalog;
 }
 
+function runtimeMeta(runtime) {
+  const meta = RUNTIME_METADATA[runtime];
+  if (!meta) throw new Error(`unsupported project standards runtime: ${runtime}`);
+  return meta;
+}
+
 function runtimeContent(runtime, content) {
+  const meta = runtimeMeta(runtime);
   const normalized = normalizeLf(content);
-  let projected = runtime === 'codex' ? normalizeLf(convertCodexText(normalized)) : normalized;
-  const placeholders = runtime === 'codex'
-    ? {
-      '{{RUNTIME_DIR}}': '.codex',
-      '{{ENTRYPOINT}}': 'AGENTS.md',
-      '{{SIBLING_RUNTIME_DIR}}': '.claude',
-      '{{SIBLING_ENTRYPOINT}}': 'CLAUDE.md',
-      '{{RUNTIME_NAME}}': 'Codex',
-    }
-    : {
-      '{{RUNTIME_DIR}}': '.claude',
-      '{{ENTRYPOINT}}': 'CLAUDE.md',
-      '{{SIBLING_RUNTIME_DIR}}': '.codex',
-      '{{SIBLING_ENTRYPOINT}}': 'AGENTS.md',
-      '{{RUNTIME_NAME}}': 'Claude Code',
-    };
+  let projected = normalized;
+  if (runtime === 'codex') projected = normalizeLf(convertCodexText(normalized));
+  else if (runtime === 'gemini') projected = normalizeLf(convertGeminiText(normalized));
+  const placeholders = {
+    '{{RUNTIME_DIR}}': meta.dir,
+    '{{ENTRYPOINT}}': meta.entrypoint,
+    '{{SIBLING_RUNTIME_DIR}}': meta.siblingDir,
+    '{{SIBLING_ENTRYPOINT}}': meta.siblingEntrypoint,
+    '{{RUNTIME_NAME}}': meta.name,
+  };
   for (const [token, value] of Object.entries(placeholders)) projected = projected.split(token).join(value);
   if (/\{\{(?:RUNTIME|ENTRYPOINT|SIBLING)/.test(projected)) {
     throw new Error('unresolved project standards runtime placeholder');
@@ -819,14 +845,13 @@ function resolveAssets({ sourceRoot, catalog, profiles, runtime }) {
 }
 
 function managedEntryBlock(runtime) {
-  const runtimeDir = runtime === 'codex' ? '.codex' : '.claude';
-  const runtimeName = runtime === 'codex' ? 'Codex' : 'Claude Code';
+  const meta = runtimeMeta(runtime);
   return [
     MANAGED_START,
     '## Project standards routing',
     '',
-    `- Architecture evidence and the exact managed inventory live in \`${runtimeDir}/${MANIFEST_NAME}\`.`,
-    `- Before architecture-sensitive work, ${runtimeName} must read that manifest and the listed rules for the active profiles.`,
+    `- Architecture evidence and the exact managed inventory live in \`${meta.dir}/${MANIFEST_NAME}\`.`,
+    `- Before architecture-sensitive work, ${meta.name} must read that manifest and the listed rules for the active profiles.`,
     '- Treat detected profiles as evidence, not as a substitute for inspecting real manifests, source layout, tests, and repository-local instructions.',
     '- Use the project-local `project-standards` skill for a standards audit; `project-audit` is read-only and must not silently rewrite user-owned files.',
     MANAGED_END,
@@ -838,15 +863,17 @@ function managedGitAttributesBlock(sourceRoot, catalog) {
     '/.gitattributes',
     '/AGENTS.md',
     '/CLAUDE.md',
+    '/GEMINI.md',
     '/.claude/project-standards.json',
     '/.codex/project-standards.json',
+    '/.gemini/project-standards.json',
   ]);
   const textExtensions = [
     'md', 'json', 'js', 'mjs', 'cjs', 'ts', 'tsx', 'jsx', 'yaml', 'yml', 'toml',
     'txt', 'py', 'sh', 'ps1', 'css', 'scss', 'html', 'svg',
   ];
-  for (const runtime of ['claude', 'codex']) {
-    const runtimeDirectory = runtime === 'codex' ? '.codex' : '.claude';
+  for (const runtime of RUNTIMES) {
+    const runtimeDirectory = runtimeMeta(runtime).dir;
     for (const extension of textExtensions) paths.add(`/${runtimeDirectory}/**/*.${extension}`);
   }
   return [
@@ -875,10 +902,12 @@ function updateManagedGitAttributes(projectRoot, sourceRoot, catalog, options = 
     if (current.slice(end).trim()) {
       return { path: '.gitattributes', status: 'conflict', reason: 'managed project standards attributes block must remain last' };
     }
+    const legacyAttrMarkers = (catalog && catalog.legacyMarkerHashes && catalog.legacyMarkerHashes.attributes) || [];
     if (sha256(currentBlock) === sha256(block)) {
       next = current;
-    } else if (options.previous && options.previous.attributes
-        && options.previous.attributes.markerSha256 === sha256(currentBlock)) {
+    } else if ((options.previous && options.previous.attributes
+        && options.previous.attributes.markerSha256 === sha256(currentBlock))
+        || (!options.previous && Array.isArray(legacyAttrMarkers) && legacyAttrMarkers.includes(sha256(currentBlock)))) {
       next = `${current.slice(0, start)}${block}${current.slice(end)}`;
     } else {
       return { path: '.gitattributes', status: 'conflict', reason: 'managed project standards attributes block diverged' };
@@ -902,7 +931,7 @@ function updateManagedGitAttributes(projectRoot, sourceRoot, catalog, options = 
 }
 
 function updateManagedEntryPoint(projectRoot, runtime, options = {}) {
-  const name = runtime === 'codex' ? 'AGENTS.md' : 'CLAUDE.md';
+  const name = runtimeMeta(runtime).entrypoint;
   const target = path.join(projectRoot, name);
   assertPlainPath(projectRoot, target, `${name} project standards block`);
   const existing = safeRead(target);
@@ -1068,7 +1097,7 @@ function validateManifestShape(manifest, runtime, sourceRoot, catalog, runtimeRo
     }
   }
   assertExactObjectKeys(manifest.entrypoint, ['path', 'markerSha256'], [], 'manifest entrypoint');
-  const entrypointPath = runtime === 'codex' ? 'AGENTS.md' : 'CLAUDE.md';
+  const entrypointPath = runtimeMeta(runtime).entrypoint;
   const allowedEntrypointMarkers = [
     sha256(managedEntryBlock(runtime)),
     ...((catalog.legacyMarkerHashes && catalog.legacyMarkerHashes.entrypoint
@@ -1185,7 +1214,7 @@ function retireOwnedFile(runtimeRoot, target, backup, expectedSha256) {
 }
 
 function installRuntimeStandards({ projectRoot, sourceRoot, catalog, selection, runtime, dryRun = false }) {
-  const runtimeRoot = path.join(projectRoot, runtime === 'codex' ? '.codex' : '.claude');
+  const runtimeRoot = path.join(projectRoot, runtimeMeta(runtime).dir);
   if (!dryRun) fs.mkdirSync(runtimeRoot, { recursive: true });
   assertPlainPath(projectRoot, runtimeRoot, `${runtime} project standards root`);
   const runtimeGuardRoot = pathExists(runtimeRoot) ? runtimeRoot : projectRoot;
@@ -1385,8 +1414,8 @@ function resolveSelection(projectRoot, profiles, options = {}) {
   }
   if (!options.refreshAuto && options.sourceRoot && options.catalog) {
     const explicitSelections = [];
-    for (const runtime of ['claude', 'codex']) {
-      const runtimeRoot = path.join(projectRoot, runtime === 'codex' ? '.codex' : '.claude');
+    for (const runtime of RUNTIMES) {
+      const runtimeRoot = path.join(projectRoot, runtimeMeta(runtime).dir);
       const manifestPath = path.join(runtimeRoot, MANIFEST_NAME);
       if (!pathExists(manifestPath)) continue;
       let manifest;
@@ -1408,7 +1437,7 @@ function resolveSelection(projectRoot, profiles, options = {}) {
         (selection) => JSON.stringify(selection.profiles) !== JSON.stringify(expected)
       );
       if (mismatch) {
-        throw new Error('existing Claude/Codex explicit profile selections disagree; select profiles explicitly');
+        throw new Error('existing runtime explicit profile selections disagree; select profiles explicitly');
       }
       return normalizeExplicitProfiles(expected);
     }
@@ -1418,6 +1447,14 @@ function resolveSelection(projectRoot, profiles, options = {}) {
 
 function normalizeRuntimes(runtime = 'both') {
   if (runtime === 'both') return ['claude', 'codex'];
+  if (runtime === 'all') return ['claude', 'codex', 'gemini'];
+  if (typeof runtime === 'string' && runtime.includes(',')) {
+    const parts = [...new Set(runtime.split(',').map((item) => item.trim()).filter(Boolean))];
+    if (parts.length === 0 || parts.some((item) => !RUNTIMES.has(item))) {
+      throw new Error(`unsupported project standards runtime: ${runtime}`);
+    }
+    return parts;
+  }
   if (!RUNTIMES.has(runtime)) throw new Error(`unsupported project standards runtime: ${runtime}`);
   return [runtime];
 }
@@ -1481,8 +1518,8 @@ function validateProjectStandards(options = {}) {
   const projectRoot = path.resolve(options.projectRoot || process.cwd());
   const sourceRoot = path.resolve(options.sourceRoot || path.join(__dirname, '..', 'project-level'));
   const runtime = options.runtime;
-  if (!RUNTIMES.has(runtime)) throw new Error('validateProjectStandards requires runtime=claude or runtime=codex');
-  const runtimeRoot = path.join(projectRoot, runtime === 'codex' ? '.codex' : '.claude');
+  if (!RUNTIMES.has(runtime)) throw new Error('validateProjectStandards requires runtime=claude, codex, or gemini');
+  const runtimeRoot = path.join(projectRoot, runtimeMeta(runtime).dir);
   const issues = [];
   const manifestPath = path.join(runtimeRoot, MANIFEST_NAME);
   if (!pathExists(manifestPath)) {
@@ -1582,7 +1619,7 @@ function validateProjectStandards(options = {}) {
       issues.push({ path: knownPath, reason: error.message });
     }
   }
-  const entryName = runtime === 'codex' ? 'AGENTS.md' : 'CLAUDE.md';
+  const entryName = runtimeMeta(runtime).entrypoint;
   const entryTarget = path.join(projectRoot, entryName);
   let entryContent = '';
   try {
@@ -1604,43 +1641,44 @@ function validateProjectStandards(options = {}) {
     }
   }
 
-  const sibling = runtime === 'codex' ? 'claude' : 'codex';
-  const siblingRoot = path.join(projectRoot, sibling === 'codex' ? '.codex' : '.claude');
-  const siblingManifestPath = path.join(siblingRoot, MANIFEST_NAME);
-  if (!options.skipSibling && pathExists(siblingManifestPath)) {
-    try {
-      const siblingValidation = validateProjectStandards({
-        projectRoot,
-        sourceRoot,
-        runtime: sibling,
-        skipSibling: true,
-      });
-      for (const issue of siblingValidation.issues) {
-        issues.push({ path: `${sibling}:${issue.path}`, reason: `sibling runtime: ${issue.reason}` });
-      }
-      const siblingManifest = siblingValidation.manifest;
-      if (!siblingManifest) throw new Error(`${sibling} project standards manifest is invalid`);
-      for (const field of ['schemaVersion', 'owner', 'mode']) {
-        if (siblingManifest[field] !== manifest[field]) {
-          issues.push({ path: MANIFEST_NAME, reason: `${runtime}/${sibling} ${field} parity mismatch` });
+  for (const sibling of [...RUNTIMES].filter((candidate) => candidate !== runtime)) {
+    const siblingRoot = path.join(projectRoot, runtimeMeta(sibling).dir);
+    const siblingManifestPath = path.join(siblingRoot, MANIFEST_NAME);
+    if (!options.skipSibling && pathExists(siblingManifestPath)) {
+      try {
+        const siblingValidation = validateProjectStandards({
+          projectRoot,
+          sourceRoot,
+          runtime: sibling,
+          skipSibling: true,
+        });
+        for (const issue of siblingValidation.issues) {
+          issues.push({ path: `${sibling}:${issue.path}`, reason: `sibling runtime: ${issue.reason}` });
         }
+        const siblingManifest = siblingValidation.manifest;
+        if (!siblingManifest) throw new Error(`${sibling} project standards manifest is invalid`);
+        for (const field of ['schemaVersion', 'owner', 'mode']) {
+          if (siblingManifest[field] !== manifest[field]) {
+            issues.push({ path: MANIFEST_NAME, reason: `${runtime}/${sibling} ${field} parity mismatch` });
+          }
+        }
+        if (JSON.stringify(siblingManifest.profiles) !== JSON.stringify(manifest.profiles)) {
+          issues.push({ path: MANIFEST_NAME, reason: `${runtime}/${sibling} profile parity mismatch` });
+        }
+        if (JSON.stringify(siblingManifest.scopes) !== JSON.stringify(manifest.scopes)
+            || JSON.stringify(siblingManifest.evidence) !== JSON.stringify(manifest.evidence)) {
+          issues.push({ path: MANIFEST_NAME, reason: `${runtime}/${sibling} scope/evidence parity mismatch` });
+        }
+        if (JSON.stringify(siblingManifest.attributes) !== JSON.stringify(manifest.attributes)) {
+          issues.push({ path: MANIFEST_NAME, reason: `${runtime}/${sibling} attributes parity mismatch` });
+        }
+        const semantic = (assets) => assets.map((asset) => [asset.kind, asset.profile, asset.source, asset.path]);
+        if (JSON.stringify(semantic(siblingManifest.assets)) !== JSON.stringify(semantic(manifest.assets))) {
+          issues.push({ path: MANIFEST_NAME, reason: `${runtime}/${sibling} asset parity mismatch` });
+        }
+      } catch (error) {
+        issues.push({ path: relativePath(projectRoot, siblingManifestPath), reason: error.message });
       }
-      if (JSON.stringify(siblingManifest.profiles) !== JSON.stringify(manifest.profiles)) {
-        issues.push({ path: MANIFEST_NAME, reason: `${runtime}/${sibling} profile parity mismatch` });
-      }
-      if (JSON.stringify(siblingManifest.scopes) !== JSON.stringify(manifest.scopes)
-          || JSON.stringify(siblingManifest.evidence) !== JSON.stringify(manifest.evidence)) {
-        issues.push({ path: MANIFEST_NAME, reason: `${runtime}/${sibling} scope/evidence parity mismatch` });
-      }
-      if (JSON.stringify(siblingManifest.attributes) !== JSON.stringify(manifest.attributes)) {
-        issues.push({ path: MANIFEST_NAME, reason: `${runtime}/${sibling} attributes parity mismatch` });
-      }
-      const semantic = (assets) => assets.map((asset) => [asset.kind, asset.profile, asset.source, asset.path]);
-      if (JSON.stringify(semantic(siblingManifest.assets)) !== JSON.stringify(semantic(manifest.assets))) {
-        issues.push({ path: MANIFEST_NAME, reason: `${runtime}/${sibling} asset parity mismatch` });
-      }
-    } catch (error) {
-      issues.push({ path: relativePath(projectRoot, siblingManifestPath), reason: error.message });
     }
   }
   return { valid: issues.length === 0, issues, manifest };
@@ -1685,7 +1723,7 @@ function helpText() {
     '',
     '  --project-root <path>       Project to inspect/install (default: cwd)',
     '  --source-root <path>        Canonical project-level source root',
-    '  --runtime claude|codex|both Projection target (default: both)',
+    '  --runtime claude|codex|gemini|both|all Projection target (default: both)',
     '  --profiles auto|a,b         Auto-detect or explicitly select profiles',
     '  --refresh-auto              Re-detect even when an explicit manifest selection exists',
     '  --detect-only               Print evidence without writing files',
@@ -1749,6 +1787,8 @@ module.exports = {
   MANAGED_START,
   MANIFEST_NAME,
   PROFILE_ORDER,
+  RUNTIMES,
+  RUNTIME_METADATA,
   detectProjectProfiles,
   helpText,
   installProjectStandards,
@@ -1756,6 +1796,7 @@ module.exports = {
   main,
   managedEntryBlock,
   normalizeExplicitProfiles,
+  normalizeRuntimes,
   parseArgs,
   planProjectStandards,
   resolveAssets,

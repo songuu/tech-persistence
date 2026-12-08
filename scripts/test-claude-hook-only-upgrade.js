@@ -7,7 +7,29 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const sourceRoot = path.resolve(__dirname, '..');
-const bash = process.env.GIT_BASH || (process.platform === 'win32' ? 'C:/App/Git/bin/bash.exe' : 'bash');
+function resolveGitBash() {
+  if (process.env.GIT_BASH) return process.env.GIT_BASH;
+  if (process.platform !== 'win32') return 'bash';
+  for (const candidate of [
+    'C:/Program Files/Git/bin/bash.exe',
+    'C:/Program Files (x86)/Git/bin/bash.exe',
+    'C:/App/Git/bin/bash.exe',
+  ]) {
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  return 'bash';
+}
+function resolvePowerShell() {
+  for (const candidate of ['pwsh', 'powershell']) {
+    const probe = spawnSync(candidate, ['-NoProfile', '-Command', '$PSVersionTable.PSVersion.Major'], {
+      windowsHide: true,
+    });
+    if (!probe.error && probe.status === 0) return candidate;
+  }
+  return 'pwsh';
+}
+const bash = resolveGitBash();
+const psCommand = resolvePowerShell();
 
 function runUpgrade(powershell, includeProject, omitPrompt = false) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tp-hook-only-upgrade-'));
@@ -44,7 +66,7 @@ function runUpgrade(powershell, includeProject, omitPrompt = false) {
     fs.writeFileSync(userSettings, JSON.stringify(settings));
     const projectSettings = path.join(project, '.claude', 'settings.json');
     if (includeProject) { fs.mkdirSync(path.dirname(projectSettings)); fs.writeFileSync(projectSettings, JSON.stringify(settings)); }
-    const shell = powershell ? 'pwsh' : bash;
+    const shell = powershell ? psCommand : bash;
     const args = powershell ? ['-NoProfile', '-File', path.join(root, 'install.ps1'), '-HooksOnly']
       : [path.join(root, 'install.sh'), '--hooks-only'];
     const result = spawnSync(shell, args, { cwd: project, encoding: 'utf8', windowsHide: true,

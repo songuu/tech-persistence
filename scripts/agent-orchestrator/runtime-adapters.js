@@ -109,11 +109,49 @@ function buildCodexInvocation(options = {}) {
   };
 }
 
+function buildGeminiInvocation(options = {}) {
+  const launch = normalizeLaunch(options.launch, 'Gemini');
+  const mode = options.mode || 'print';
+  if (!['print', 'exec'].includes(mode)) {
+    throw new Error(`Unsupported Gemini adapter mode: ${mode}`);
+  }
+  if (!options.cwd) throw new Error('Gemini invocation cwd is required');
+
+  const outputFormat = options.outputFormat || (mode === 'exec' ? 'stream-json' : 'json');
+  const approvalMode = options.approvalMode || (mode === 'exec' ? 'yolo' : 'plan');
+  const args = [
+    '-p', '',
+    '--output-format', outputFormat,
+    '--approval-mode', approvalMode,
+  ];
+  if (options.model) args.push('-m', String(options.model));
+  if (options.sessionId) args.push('--resume', String(options.sessionId));
+
+  return {
+    runtime: 'gemini',
+    adapter: mode === 'exec' ? 'gemini-exec' : 'gemini-print',
+    launch,
+    args,
+    cwd: options.cwd,
+    stdin: options.prompt || '',
+    env: managedRunEnv('gemini', options.env),
+    schemaPath: options.schemaPath || null,
+  };
+}
+
 function buildProviderInvocation(runtime, options = {}) {
-  const mode = options.mode || (runtime === 'claude' ? 'print' : runtime === 'codex' ? 'exec' : '');
+  const defaultMode = runtime === 'claude'
+    ? 'print'
+    : runtime === 'codex'
+      ? 'exec'
+      : runtime === 'gemini'
+        ? 'print'
+        : '';
+  const mode = options.mode || defaultMode;
   providerAdapterRegistry.adapterId(runtime, mode);
   if (runtime === 'claude') return buildClaudeInvocation(options);
   if (runtime === 'codex') return buildCodexInvocation(options);
+  if (runtime === 'gemini') return buildGeminiInvocation({ ...options, mode });
   throw new Error(`Unknown provider runtime: ${runtime}`);
 }
 
@@ -190,6 +228,14 @@ function extractRecoveryRuntimeRefs(runtime, input = {}) {
       ...(threadId ? { threadId: String(threadId) } : {}),
       ...(turnId ? { turnId: String(turnId) } : {}),
     };
+  }
+  if (runtime === 'gemini') {
+    const sessionId = direct.sessionId
+      || direct.geminiSession
+      || events.map((entry) => entry && (entry.session_id || entry.sessionId))
+        .find(Boolean)
+      || null;
+    return sessionId ? { sessionId: String(sessionId) } : {};
   }
   return {};
 }
@@ -382,6 +428,215 @@ function normalizeCodexOutput(input = {}) {
   return normalizedResult;
 }
 
+function normalizeGeminiOutput(input = {}) {
+  const normalizedInput = input && typeof input === 'object'
+    ? input
+    : { stdout: input };
+  const adapter = normalizedInput.adapter || 'gemini-print';
+  const rawText = String(normalizedInput.stdout || '').trim();
+
+  let singleEnvelope = null;
+  if (rawText && !rawText.includes('\n')) {
+    try {
+      const parsed = JSON.parse(rawText);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed) && parsed.type !== 'init') {
+        singleEnvelope = parsed;
+      }
+    } catch (_) {
+      // fall through to stream-json / error check
+    }
+  } else if (rawText) {
+    try {
+      const parsed = JSON.parse(rawText);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        singleEnvelope = parsed;
+      }
+    } catch (_) {
+      // multi-line JSONL stream
+    }
+  }
+
+  if (singleEnvelope) {
+    const sessionId = singleEnvelope.session_id || singleEnvelope.sessionId || null;
+    const hasError = Boolean(
+      singleEnvelope.is_error === true
+      || singleEnvelope.error
+      || String(singleEnvelope.status || '').toLowerCase() === 'error'
+    );
+    const terminalObserved = hasError
+      || singleEnvelope.response !== undefined
+      || singleEnvelope.result !== undefined
+      || singleEnvelope.structured_output !== undefined
+      || singleEnvelope.type === 'result';
+    const terminalStatus = !terminalObserved
+      ? null
+      : (hasError ? 'error' : 'success');
+    const nativeAcceptanceErrors = [];
+    if (!terminalObserved) {
+      nativeAcceptanceErrors.push('gemini terminal result envelope is missing');
+    } else if (terminalStatus !== 'success') {
+      nativeAcceptanceErrors.push('gemini terminal result status is not success');
+    }
+    if (!sessionId) nativeAcceptanceErrors.push('gemini session ref is missing');
+    const nativeAccepted = nativeAcceptanceErrors.length === 0;
+    const terminalEvidence = {
+      observed: terminalObserved,
+      event: terminalObserved ? 'result' : null,
+      status: terminalStatus,
+    };
+    const runtimeRefs = {
+      sessionId,
+      ...(sessionId ? { geminiSession: String(sessionId) } : {}),
+    };
+    if (hasError) {
+      const errObj = singleEnvelope.error;
+      const message = (errObj && (errObj.message || (typeof errObj === 'string' ? errObj : null)))
+        || (typeof singleEnvelope.result === 'string' ? singleEnvelope.result : null)
+        || 'Gemini provider failed';
+      const error = new Error(String(message));
+      error.runtimeResult = {
+        runtime: 'gemini',
+        adapter,
+        status: 'failed',
+        accepted: false,
+        nativeAccepted: false,
+        terminalEvidence,
+        nativeAcceptanceErrors,
+        runtimeRefs,
+        raw: singleEnvelope,
+      };
+      throw error;
+    }
+    const rawResponse = singleEnvelope.structured_output !== undefined
+      ? singleEnvelope.structured_output
+      : (singleEnvelope.response !== undefined ? singleEnvelope.response : singleEnvelope.result);
+    const payload = parsePayload(rawResponse);
+    return {
+      runtime: 'gemini',
+      adapter,
+      status: 'succeeded',
+      accepted: nativeAccepted,
+      nativeAccepted,
+      terminalEvidence,
+      nativeAcceptanceErrors,
+      payload,
+      runtimeRefs,
+      usage: singleEnvelope.stats || singleEnvelope.usage || null,
+      raw: singleEnvelope,
+    };
+  }
+
+  const events = parseJsonLines(rawText);
+  const validEvents = events.filter((event) => event && event.type !== 'unparsed');
+  if (!rawText || validEvents.length === 0) {
+    const error = new Error('Gemini result is not valid JSON');
+    error.runtimeResult = {
+      runtime: 'gemini',
+      adapter,
+      status: 'failed',
+      accepted: false,
+      nativeAccepted: false,
+      terminalEvidence: { observed: false, event: null, status: null },
+      nativeAcceptanceErrors: ['gemini result envelope is invalid JSON'],
+      runtimeRefs: extractRecoveryRuntimeRefs('gemini', normalizedInput),
+      raw: normalizedInput.stdout,
+    };
+    throw error;
+  }
+
+  let sessionId = null;
+  let usage = null;
+  let failed = false;
+  let errorMessage = null;
+  let terminalEvent = null;
+  let terminalStatus = null;
+  const assistantChunks = [];
+
+  for (const event of validEvents) {
+    const type = String(event.type || '').toLowerCase();
+    if (event.session_id || event.sessionId) {
+      sessionId = sessionId || String(event.session_id || event.sessionId);
+    }
+    if (type === 'message' && String(event.role || '').toLowerCase() === 'assistant') {
+      if (typeof event.content === 'string') assistantChunks.push(event.content);
+    }
+    if (type === 'error' && String(event.severity || 'error').toLowerCase() === 'error') {
+      failed = true;
+      errorMessage = errorMessage || event.message || 'Gemini stream reported error';
+    }
+    if (type === 'result') {
+      terminalEvent = 'result';
+      terminalStatus = String(event.status || 'success').toLowerCase();
+      if (event.stats || event.usage) usage = event.stats || event.usage;
+      if (terminalStatus !== 'success' || event.error) {
+        failed = true;
+        const errObj = event.error;
+        errorMessage = errorMessage
+          || (errObj && (errObj.message || (typeof errObj === 'string' ? errObj : null)))
+          || 'Gemini terminal result failed';
+      }
+    }
+  }
+
+  const nativeAcceptanceErrors = [];
+  if (!terminalEvent) {
+    nativeAcceptanceErrors.push('gemini terminal result event is missing');
+  } else if (terminalStatus !== 'success') {
+    nativeAcceptanceErrors.push('gemini terminal result status is not success');
+  }
+  if (!sessionId) nativeAcceptanceErrors.push('gemini session ref is missing');
+  if (failed && !nativeAcceptanceErrors.includes('gemini terminal result status is not success')) {
+    nativeAcceptanceErrors.push('gemini runtime reported failure');
+  }
+  const nativeAccepted = nativeAcceptanceErrors.length === 0;
+  const terminalEvidence = {
+    observed: Boolean(terminalEvent),
+    event: terminalEvent,
+    status: terminalStatus,
+  };
+  const runtimeRefs = {
+    sessionId,
+    ...(sessionId ? { geminiSession: String(sessionId) } : {}),
+  };
+
+  if (failed) {
+    const error = new Error(String(errorMessage || 'Gemini provider failed'));
+    error.runtimeResult = {
+      runtime: 'gemini',
+      adapter,
+      status: 'failed',
+      accepted: false,
+      nativeAccepted: false,
+      terminalEvidence,
+      nativeAcceptanceErrors,
+      runtimeRefs,
+      events,
+    };
+    throw error;
+  }
+
+  const joinedText = assistantChunks.join('').trim();
+  let payload = joinedText ? parsePayload(joinedText) : null;
+  if ((payload === null || typeof payload === 'string') && normalizedInput.lastMessage) {
+    const parsedLast = parsePayload(normalizedInput.lastMessage);
+    if (parsedLast && typeof parsedLast === 'object') payload = parsedLast;
+  }
+
+  return {
+    runtime: 'gemini',
+    adapter,
+    status: 'succeeded',
+    accepted: nativeAccepted,
+    nativeAccepted,
+    terminalEvidence,
+    nativeAcceptanceErrors,
+    payload,
+    runtimeRefs,
+    usage,
+    events,
+  };
+}
+
 function canSafelyFallback(result = {}) {
   if (result.accepted) return false;
   const effects = result.effects || {};
@@ -394,9 +649,11 @@ module.exports = {
   managedRunEnv,
   buildClaudeInvocation,
   buildCodexInvocation,
+  buildGeminiInvocation,
   buildProviderInvocation,
   normalizeClaudeOutput,
   normalizeCodexOutput,
+  normalizeGeminiOutput,
   extractRecoveryRuntimeRefs,
   parseJsonLines,
   canSafelyFallback,

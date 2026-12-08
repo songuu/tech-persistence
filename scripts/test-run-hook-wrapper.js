@@ -206,6 +206,30 @@ try {
   assert.strictEqual(missing.stdout, '');
   assert.strictEqual(missing.stderr, '');
 
+  const guardSecret = 'raw-guard-secret-991122';
+  fs.writeFileSync(path.join(hookDir, 'guard-handoff-path.js'), [
+    "'use strict';",
+    `process.stderr.write(${JSON.stringify(guardSecret)} + '\\n');`,
+    "if (process.argv[2] === 'block') { process.stdout.write('must-not-leak'); process.exit(2); }",
+    "process.stdout.write('guard-ok');",
+  ].join('\n'));
+  const guardAllowed = run(wrapper, ['guard-handoff-path.js', 'allow']);
+  assertFailOpen(guardAllowed);
+  assert.strictEqual(guardAllowed.stdout, 'guard-ok');
+  assert.strictEqual(guardAllowed.stderr, '');
+
+  const guardBlocked = run(wrapper, ['guard-handoff-path.js', 'block']);
+  assert.strictEqual(guardBlocked.status, 2, 'Claude PreToolUse guard exit code 2 must propagate');
+  assert.strictEqual(guardBlocked.stdout, '', 'blocked guard stdout must not escape');
+  assert.match(guardBlocked.stderr, /^\[run-hook\] HANDOFF_PATH_BLOCKED\n$/);
+  assert(!guardBlocked.stderr.includes(guardSecret));
+
+  const codexGuardBlocked = spawnSync(process.execPath, [codexWrapper, 'guard-handoff-path.js', 'block'], {
+    encoding: 'utf8', windowsHide: true,
+    env: { ...mixedEnvironment, TECH_PERSISTENCE_RUNTIME: 'codex' },
+  });
+  assertFailOpen(codexGuardBlocked);
+
   console.log('run-hook wrapper tests passed');
 } finally {
   fs.rmSync(root, { recursive: true, force: true });

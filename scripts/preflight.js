@@ -368,8 +368,193 @@ function runCodexPreflight() {
     : 'bash install-codex.sh --all');
 }
 
+function runGeminiPreflight() {
+  const {
+    describeGeminiContext,
+    inspectGeminiProjection,
+  } = require('./gemini-plugin-projection');
+
+  console.log('\n🔍 Tech Persistence for Gemini (Antigravity + Gemini CLI) — 环境检查\n');
+
+  console.log('运行环境:');
+  check('Node.js >= 18', () => {
+    const ver = parseInt(process.versions.node.split('.')[0]);
+    if (ver >= 18) return true;
+    console.log(`     当前版本: ${process.versions.node}`);
+    return false;
+  });
+
+  check('Git 可用', () => {
+    try {
+      execSync('git --version', { stdio: 'pipe' });
+      return true;
+    } catch {
+      return false;
+    }
+  });
+
+  check('Gemini CLI 可用', () => {
+    try {
+      commandAvailable('gemini');
+      return true;
+    } catch {
+      console.log('     未检测到 gemini 命令；extension 仍会安装到 ~/.gemini/extensions/tech-persistence');
+      return 'warn';
+    }
+  });
+
+  const homeDir = process.env.HOME || process.env.USERPROFILE;
+  const geminiHome = process.env.GEMINI_HOME
+    ? path.resolve(process.env.GEMINI_HOME)
+    : path.join(homeDir, '.gemini');
+
+  check('Google Antigravity 目录检测', () => {
+    const agyDir = path.join(geminiHome, 'antigravity');
+    const configDir = path.join(geminiHome, 'config');
+    if (fs.existsSync(agyDir) || fs.existsSync(configDir)) {
+      console.log(`     已检测到 Antigravity 配置目录 (${geminiHome})`);
+      return true;
+    }
+    console.log('     未检测到 ~/.gemini/antigravity；plugin 仍会预安装到 ~/.gemini/config/plugins/tech-persistence');
+    return 'warn';
+  });
+
+  console.log('\n目录权限:');
+  check('~/.gemini 目录可写', () => {
+    try {
+      checkWritableDir(geminiHome);
+      return true;
+    } catch {
+      return false;
+    }
+  });
+
+  check('~/.gemini/config/plugins 目录可写', () => {
+    try {
+      checkWritableDir(path.join(geminiHome, 'config', 'plugins'));
+      return true;
+    } catch {
+      return false;
+    }
+  });
+
+  check('~/.gemini/extensions 目录可写', () => {
+    try {
+      checkWritableDir(path.join(geminiHome, 'extensions'));
+      return true;
+    } catch {
+      return false;
+    }
+  });
+
+  console.log('\n现有 Gemini 配置:');
+  check('Gemini dual-surface bundle (antigravity + gemini-cli)', () => {
+    try {
+      const inspection = inspectGeminiProjection({ geminiHome, surface: 'all' });
+      let hasWarn = false;
+      for (const entry of inspection.results) {
+        console.log(`     ${entry.surface}: ${entry.status} (${entry.targetDir})`);
+        if (entry.status === 'conflict-unowned') return false;
+        if (entry.status !== 'up-to-date' && entry.status !== 'install-required') hasWarn = true;
+      }
+      return hasWarn ? 'warn' : true;
+    } catch (error) {
+      console.log(`     ${error.message}`);
+      return false;
+    }
+  });
+
+  check('~/.gemini/homunculus', () => {
+    const homunculusDir = path.join(geminiHome, 'homunculus');
+    if (fs.existsSync(homunculusDir)) {
+      console.log('     已存在 — 会保留现有知识库');
+      return 'warn';
+    }
+    console.log('     不存在 — 将初始化');
+    return true;
+  });
+
+  check('shared homunculus config', () => {
+    const shared = describeSharedHomunculus(homeDir);
+    if (!shared) {
+      console.log('     未配置 — Gemini 将使用 ~/.gemini/homunculus');
+      return true;
+    }
+    if (shared.error) {
+      console.log(`     ${shared.source} 无效: ${shared.error}`);
+      return 'warn';
+    }
+    console.log(`     ${shared.source} -> ${shared.homunculusHome}`);
+    return fs.existsSync(shared.homunculusHome) ? 'warn' : true;
+  });
+
+  check('~/.gemini/GEMINI.md lean context', () => {
+    const status = describeGeminiContext(path.join(geminiHome, 'GEMINI.md'), 'user');
+    if (status.state === 'absent') {
+      console.log('     不存在 — 将安装 lean Gemini-native user template');
+      return true;
+    }
+    if (status.state === 'optimized') return true;
+    if (status.state === 'migratable') {
+      console.log(`     ${status.classification} — 将保留备份后迁移为最新 template`);
+      return 'warn';
+    }
+    if (status.state === 'custom') {
+      console.log('     自定义内容将原样保留');
+      return 'warn';
+    }
+    console.log(`     ${status.message}`);
+    return false;
+  });
+
+  console.log('\n当前目录:');
+  check('Git 仓库', () => {
+    try {
+      execSync('git rev-parse --is-inside-work-tree', { stdio: 'pipe' });
+      return true;
+    } catch {
+      console.log('     不在 Git 仓库中 — 项目级安装需要在项目根目录');
+      return 'warn';
+    }
+  });
+
+  check('项目架构 profiles', () => {
+    const detected = detectProjectProfiles(process.cwd());
+    console.log(`     ${detected.profiles.join(', ')} (${detected.evidence.length} 条证据)`);
+    return detected.profiles.includes('unknown') ? 'warn' : true;
+  });
+
+  check('.gemini/ 目录', () => {
+    if (fs.existsSync('.gemini')) {
+      console.log('     已存在 — 安装时会保留现有文件');
+      return 'warn';
+    }
+    return true;
+  });
+
+  check('GEMINI.md', () => {
+    const status = describeGeminiContext(path.resolve('GEMINI.md'), 'project');
+    if (status.state === 'absent' || status.state === 'optimized') return true;
+    if (status.state === 'migratable') {
+      console.log(`     ${status.classification} — project install 将保留备份后迁移`);
+      return 'warn';
+    }
+    console.log('     自定义内容将原样保留；仅注入/刷新 project-standards routing block');
+    return 'warn';
+  });
+
+  finish(process.platform === 'win32'
+    ? 'powershell -ExecutionPolicy Bypass -File .\\install-gemini.ps1 -All'
+    : 'bash install-gemini.sh --all');
+}
+
 if (process.argv.includes('--codex')) {
   runCodexPreflight();
+  process.exit(hasError ? 1 : 0);
+}
+
+if (process.argv.includes('--gemini')) {
+  runGeminiPreflight();
   process.exit(hasError ? 1 : 0);
 }
 

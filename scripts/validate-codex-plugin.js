@@ -160,8 +160,12 @@ function validateRunHookWrapper(file, label, options = {}) {
   if (!diagnosticBound || Number(diagnosticBound[1]) < 1 || Number(diagnosticBound[1]) > 512) {
     fail(`${label} must bound fixed wrapper diagnostics to at most 512 bytes`);
   }
-  for (const code of ['SCRIPT_NOT_ALLOWED', 'SPAWN_FAILED', 'CHILD_FAILED', 'WRAPPER_FAILED']) {
+  for (const code of ['SCRIPT_NOT_ALLOWED', 'SPAWN_FAILED', 'CHILD_FAILED', 'WRAPPER_FAILED', 'HANDOFF_PATH_BLOCKED']) {
     if (!content.includes(`'${code}'`)) fail(`${label} missing fixed diagnostic code ${code}`);
+  }
+  if (!content.includes("scriptName === 'guard-handoff-path.js'")
+      || !content.includes('if (!IS_CODEX_PROJECTION) process.exitCode = 2;')) {
+    fail(`${label} must propagate Claude handoff-path PreToolUse blocks`);
   }
   if (!content.includes('process.exitCode = 0;') || content.includes('process.exit(')) {
     fail(`${label} must default to fail-open without immediate process exit`);

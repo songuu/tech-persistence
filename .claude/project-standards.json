@@ -111,7 +111,7 @@
   "conflicts": [],
   "attributes": {
     "path": ".gitattributes",
-    "markerSha256": "3fff935f3bbe22ff2829836453c73666fcd0638aa8bbcacfd5a864a881ab3dfd"
+    "markerSha256": "88b56e3490f70129499e901afaafcfa6a93f46f7efe54fc6cf8c2c6eb62f56f2"
   },
   "entrypoint": {
     "path": "CLAUDE.md",

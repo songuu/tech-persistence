@@ -42,6 +42,22 @@ function isManagedOrchestratorPath(file) {
   );
 }
 
+const SHARED_LIB_PROJECTION_DIRS = [
+  { dir: 'plugins/tech-persistence/codex-hooks/lib', includeCodexOnly: true },
+  { dir: 'plugins/tech-persistence/scripts/lib', includeCodexOnly: true },
+  { dir: 'plugins/tech-persistence/hooks/lib', includeCodexOnly: false },
+  { dir: 'plugins/tech-persistence/mcp/lib', includeCodexOnly: false },
+];
+
+function isManagedSharedLibOrSchemaPath(file) {
+  return (
+    /^scripts\/lib\/[^/]+\.js$/.test(file)
+    || /^schemas\/.+\.json$/.test(file)
+    || /^plugins\/tech-persistence\/(?:codex-hooks|scripts|hooks|mcp)\/lib\/[^/]+\.js$/.test(file)
+    || /^plugins\/tech-persistence\/schemas\/.+\.json$/.test(file)
+  );
+}
+
 // Plans whose filename date is strictly < this string skip lint.
 // Adopted 2026-05-11 in ADR-012; 1-day buffer so the commit landing the rule
 // itself stays clean. Filename date (YYYY-MM-DD prefix) is authoritative here
@@ -407,6 +423,67 @@ function checkOrchestratorSync(stagedFiles, repoRoot) {
           reason: 'orphan plugin submodule in index — source file does not exist',
         });
       }
+    }
+  }
+
+  return mismatches;
+}
+
+function checkSharedPluginCopiesSync(stagedFiles, repoRoot) {
+  if (!stagedFiles.some(isManagedSharedLibOrSchemaPath)) return [];
+  const pluginMarker = readIndexEntries(repoRoot, ['plugins/tech-persistence/.codex-plugin/plugin.json']);
+  if (pluginMarker.length === 0) return [];
+
+  const mismatches = [];
+  const blobCache = new Map();
+  const pathspecs = [
+    'scripts/lib',
+    'schemas',
+    ...SHARED_LIB_PROJECTION_DIRS.map((item) => item.dir),
+    'plugins/tech-persistence/schemas',
+  ];
+  const grouped = groupIndexEntries(readIndexEntries(repoRoot, pathspecs));
+
+  const libPrefix = 'scripts/lib/';
+  for (const rel of [...grouped.keys()].filter((p) => p.startsWith(libPrefix)).sort()) {
+    const rest = rel.slice(libPrefix.length);
+    if (rest.includes('/') || !rest.endsWith('.js')) continue;
+    const sourceEntry = validateIndexEntry(grouped, rel, rel, 'plugins/tech-persistence/*/lib', mismatches);
+    if (!sourceEntry) continue;
+    for (const targetSpec of SHARED_LIB_PROJECTION_DIRS) {
+      if (!targetSpec.includeCodexOnly && rest.startsWith('codex-')) continue;
+      const derived = `${targetSpec.dir}/${rest}`;
+      const targetEntry = validateIndexEntry(grouped, derived, rel, derived, mismatches);
+      if (targetEntry === null) {
+        mismatches.push({
+          source: rel,
+          derived,
+          kind: 'orchestrator',
+          reason: 'projection copy missing from index — run build-codex-plugin and git add it',
+        });
+      } else if (targetEntry) {
+        compareIndexProjection(repoRoot, sourceEntry, targetEntry, rel, derived, blobCache, mismatches);
+      }
+    }
+  }
+
+  const schemaPrefix = 'schemas/';
+  for (const rel of [...grouped.keys()].filter((p) => p.startsWith(schemaPrefix)).sort()) {
+    const rest = rel.slice(schemaPrefix.length);
+    if (!rest.endsWith('.json')) continue;
+    const derived = `plugins/tech-persistence/schemas/${rest}`;
+    const sourceEntry = validateIndexEntry(grouped, rel, rel, derived, mismatches);
+    if (!sourceEntry) continue;
+    const targetEntry = validateIndexEntry(grouped, derived, rel, derived, mismatches);
+    if (targetEntry === null) {
+      mismatches.push({
+        source: rel,
+        derived,
+        kind: 'orchestrator',
+        reason: 'projection copy missing from index — run build-codex-plugin and git add it',
+      });
+    } else if (targetEntry) {
+      compareIndexProjection(repoRoot, sourceEntry, targetEntry, rel, derived, blobCache, mismatches);
     }
   }
 
@@ -831,6 +908,7 @@ function main() {
   const mismatches = [
     ...checkPropagateSync(stagedFiles, repoRoot),
     ...checkOrchestratorSync(stagedFiles, repoRoot),
+    ...checkSharedPluginCopiesSync(stagedFiles, repoRoot),
   ];
   const failures = checkPlanScope(stagedFiles, repoRoot);
   const topLevelHandoffFailures = checkTopLevelHandoffs(stagedFiles, repoRoot);
@@ -886,6 +964,7 @@ module.exports = {
   loadTransformers,
   checkPropagateSync,
   checkOrchestratorSync,
+  checkSharedPluginCopiesSync,
   checkPlanScope,
   checkTopLevelHandoffs,
   checkPlanCompletion,

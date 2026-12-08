@@ -9,6 +9,8 @@ const ADAPTERS = Object.freeze({
   'claude-bare': Object.freeze({ id: 'claude-bare', runtime: 'claude', mode: 'bare', maturity: 'stable' }),
   'codex-exec': Object.freeze({ id: 'codex-exec', runtime: 'codex', mode: 'exec', maturity: 'stable' }),
   'codex-app-server': Object.freeze({ id: 'codex-app-server', runtime: 'codex', mode: 'app-server', maturity: 'experimental' }),
+  'gemini-print': Object.freeze({ id: 'gemini-print', runtime: 'gemini', mode: 'print', maturity: 'stable' }),
+  'gemini-exec': Object.freeze({ id: 'gemini-exec', runtime: 'gemini', mode: 'exec', maturity: 'stable' }),
 });
 
 function canonical(value) {

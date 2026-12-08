@@ -1,5 +1,36 @@
+'use strict';
+
 const path = require('path');
 const fs = require('fs');
+
+const RUNTIME_SPECS = Object.freeze({
+  claude: Object.freeze({
+    id: 'claude',
+    projectDir: '.claude',
+    instructionFile: 'CLAUDE.md',
+    homeSubdir: '.claude',
+    homeEnvKey: 'CLAUDE_CONFIG_DIR',
+    sessionEnvKeys: Object.freeze(['CLAUDE_SESSION_ID']),
+  }),
+  codex: Object.freeze({
+    id: 'codex',
+    projectDir: '.codex',
+    instructionFile: 'AGENTS.md',
+    homeSubdir: '.codex',
+    homeEnvKey: 'CODEX_HOME',
+    sessionEnvKeys: Object.freeze(['CODEX_SESSION_ID']),
+  }),
+  gemini: Object.freeze({
+    id: 'gemini',
+    projectDir: '.gemini',
+    instructionFile: 'GEMINI.md',
+    homeSubdir: '.gemini',
+    homeEnvKey: 'GEMINI_HOME',
+    sessionEnvKeys: Object.freeze(['GEMINI_SESSION_ID', 'ANTIGRAVITY_CONVERSATION_ID']),
+  }),
+});
+
+const SUPPORTED_RUNTIMES = Object.freeze(Object.keys(RUNTIME_SPECS));
 
 function homeDir() {
   return process.env.HOME || process.env.USERPROFILE;
@@ -101,13 +132,54 @@ function resolveConfiguredBaseDir() {
     : null;
 }
 
+function normalizeRuntimeName(value) {
+  const normalized = String(value || '').trim().toLowerCase();
+  if (normalized === 'antigravity' || normalized === 'gemini-cli') return 'gemini';
+  if (normalized === 'claude-code') return 'claude';
+  return RUNTIME_SPECS[normalized] ? normalized : null;
+}
+
+function runtimeSpec(runtime = runtimeFromEnvironment()) {
+  const normalized = normalizeRuntimeName(runtime);
+  return RUNTIME_SPECS[normalized || 'claude'];
+}
+
 function runtimeFromEnvironment() {
   if (process.env.TECH_PERSISTENCE_RUNTIME) {
+    const explicit = normalizeRuntimeName(process.env.TECH_PERSISTENCE_RUNTIME);
+    if (explicit) return explicit;
     return process.env.TECH_PERSISTENCE_RUNTIME.toLowerCase();
   }
-  if (process.env.CODEX_HOME) return 'codex';
-  if (process.env.CLAUDE_CONFIG_DIR || process.env.CLAUDE_SESSION_ID) return 'claude';
+  if (process.env.CODEX_HOME || process.env.CODEX_SESSION_ID || process.env.CODEX_PROJECT_DIR) {
+    return 'codex';
+  }
+  if (
+    process.env.CLAUDE_CONFIG_DIR
+    || process.env.CLAUDE_SESSION_ID
+    || process.env.CLAUDE_PLUGIN_ROOT
+    || process.env.CLAUDE_PROJECT_DIR
+  ) {
+    return 'claude';
+  }
+  if (
+    process.env.GEMINI_HOME
+    || process.env.GEMINI_CLI
+    || process.env.GEMINI_SESSION_ID
+    || process.env.GEMINI_PROJECT_DIR
+    || process.env.ANTIGRAVITY_CONVERSATION_ID
+  ) {
+    return 'gemini';
+  }
   return 'claude';
+}
+
+function resolveRuntimeHomeDir(runtime = runtimeFromEnvironment()) {
+  const spec = runtimeSpec(runtime);
+  const envOverride = spec.homeEnvKey ? process.env[spec.homeEnvKey] : '';
+  if (envOverride && String(envOverride).trim()) {
+    return resolveUserPath(envOverride);
+  }
+  return path.join(homeDir(), spec.homeSubdir);
 }
 
 function resolveBaseDir() {
@@ -118,12 +190,7 @@ function resolveBaseDir() {
   const configuredBaseDir = resolveConfiguredBaseDir();
   if (configuredBaseDir) return configuredBaseDir;
 
-  const runtime = runtimeFromEnvironment();
-  if (runtime === 'codex') {
-    const codexHome = process.env.CODEX_HOME || path.join(homeDir(), '.codex');
-    return path.join(codexHome, 'homunculus');
-  }
-  return path.join(homeDir(), '.claude', 'homunculus');
+  return path.join(resolveRuntimeHomeDir(runtimeFromEnvironment()), 'homunculus');
 }
 
 function uniqueDirs(dirs) {
@@ -137,17 +204,15 @@ function uniqueDirs(dirs) {
 }
 
 function resolveCompatReadDirs() {
-  const home = homeDir();
   const dirs = [resolveBaseDir()];
-  const claudeDir = path.join(homeDir(), '.claude', 'homunculus');
-  const codexDir = path.join(home, '.codex', 'homunculus');
-  if (!dirs.includes(claudeDir)) dirs.push(claudeDir);
-  if (!dirs.includes(codexDir)) dirs.push(codexDir);
+  for (const runtime of SUPPORTED_RUNTIMES) {
+    dirs.push(path.join(resolveRuntimeHomeDir(runtime), 'homunculus'));
+  }
   return uniqueDirs(dirs);
 }
 
-function resolveProjectDirName() {
-  return runtimeFromEnvironment() === 'codex' ? '.codex' : '.claude';
+function resolveProjectDirName(runtime = runtimeFromEnvironment()) {
+  return runtimeSpec(runtime).projectDir;
 }
 
 function resolveDocsPlansDir(cwd = process.cwd()) {
@@ -158,8 +223,18 @@ function resolveProjectRuntimePlansDir(cwd = process.cwd()) {
   return path.join(cwd, resolveProjectDirName(), 'plans');
 }
 
+function resolveProjectLegacyPlansDirs(cwd = process.cwd()) {
+  const activeDir = resolveProjectDirName();
+  return SUPPORTED_RUNTIMES
+    .map((runtime) => RUNTIME_SPECS[runtime].projectDir)
+    .filter((dirName) => dirName !== activeDir)
+    .map((dirName) => path.join(cwd, dirName, 'plans'));
+}
+
 function resolveProjectLegacyPlansDir(cwd = process.cwd()) {
-  return path.join(cwd, runtimeFromEnvironment() === 'codex' ? '.claude' : '.codex', 'plans');
+  const legacyDirs = resolveProjectLegacyPlansDirs(cwd);
+  const existing = legacyDirs.find((dir) => fs.existsSync(dir));
+  return existing || legacyDirs[0];
 }
 
 function planDisplayPath(cwd, absolutePath) {
@@ -178,11 +253,11 @@ function resolvePlanDirectories(cwd = process.cwd()) {
       path: resolveProjectRuntimePlansDir(cwd),
       displayPath: `${resolveProjectDirName()}/plans`,
     },
-    {
+    ...resolveProjectLegacyPlansDirs(cwd).map((legacyPath) => ({
       sourceType: 'legacyFallback',
-      path: resolveProjectLegacyPlansDir(cwd),
-      displayPath: planDisplayPath(cwd, resolveProjectLegacyPlansDir(cwd)),
-    },
+      path: legacyPath,
+      displayPath: planDisplayPath(cwd, legacyPath),
+    })),
   ];
 }
 
@@ -220,24 +295,30 @@ function resolveProjectRulesDir(cwd = process.cwd()) {
 }
 
 function resolveProjectInstructionFile(cwd = process.cwd()) {
-  return runtimeFromEnvironment() === 'codex'
-    ? path.join(cwd, 'AGENTS.md')
-    : path.join(cwd, 'CLAUDE.md');
+  return path.join(cwd, runtimeSpec().instructionFile);
 }
 
 function resolveSessionId(options = {}) {
   const fallback = options.fallback !== false;
-  const sessionId = process.env.CODEX_SESSION_ID || process.env.CLAUDE_SESSION_ID;
+  const sessionId = process.env.CODEX_SESSION_ID
+    || process.env.CLAUDE_SESSION_ID
+    || process.env.GEMINI_SESSION_ID
+    || process.env.ANTIGRAVITY_CONVERSATION_ID;
   return sessionId || (fallback ? `s-${Date.now()}` : undefined);
 }
 
 module.exports = {
+  RUNTIME_SPECS,
+  SUPPORTED_RUNTIMES,
   defaultConfigPath,
   expandHome,
   homeDir,
+  normalizeRuntimeName,
   readSharedConfig,
   resolveConfiguredBaseDir,
   runtimeFromEnvironment,
+  runtimeSpec,
+  resolveRuntimeHomeDir,
   resolveBaseDir,
   resolveCompatReadDirs,
   resolveConfigPath,
@@ -250,6 +331,7 @@ module.exports = {
   resolvePlanWritePath,
   resolveProjectRuntimePlansDir,
   resolveProjectLegacyPlansDir,
+  resolveProjectLegacyPlansDirs,
   resolveProjectPlansDir,
   resolveProjectRulesDir,
   resolveProjectInstructionFile,

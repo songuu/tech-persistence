@@ -15,9 +15,12 @@
   "legacyMarkerHashes": {
     "entrypoint": {
       "claude": [],
-      "codex": []
+      "codex": [],
+      "gemini": []
     },
-    "attributes": []
+    "attributes": [
+      "3fff935f3bbe22ff2829836453c73666fcd0638aa8bbcacfd5a864a881ab3dfd"
+    ]
   },
   "legacyHashes": {
     "commands/debug-journal.md": {

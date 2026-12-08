@@ -17,6 +17,7 @@ const path = require('path');
 const {
   detectProjectIdentity,
   collectMemoryEntries,
+  formatMemoryIndexContent,
   mergeMemoryEntries,
   parseFrontmatter,
   redactSensitive,
@@ -179,10 +180,11 @@ function handleSave(args = {}) {
   const id = hashText(`${topic}:${safeBody}:${date}`, 12);
 
   const baseDir = resolveBaseDir();
-  const project = detectStableProjectIdentity(process.cwd());
+  const learningProject = detectStableProjectIdentity(process.cwd());
+  const memoryProject = detectProjectIdentity(process.cwd());
   let journal;
   try {
-    journal = readJournal(resolveStoreDir(baseDir, project.id));
+    journal = readJournal(resolveStoreDir(baseDir, learningProject.id));
   } catch (error) {
     return errorResult(`cannot verify user confirmation journal: ${error.message}`);
   }
@@ -207,13 +209,15 @@ function handleSave(args = {}) {
     `${SELF_LEARNING_CONTROL_PREFIX}${canonicalStringify(rememberSemantic)}`
   ));
   const expectedJournalActor = journalActorForEvent(confirmationEvent);
-  const exactRememberControl = (confirmationEvent.source === 'codex_cli'
+  const exactRememberControl = ((confirmationEvent.source === 'codex_cli'
+        || confirmationEvent.source === 'gemini_cli'
+        || confirmationEvent.source === 'gemini_hook')
       && confirmationEvent.final_disposition === 'accepted'
       && canonicalStringify(confirmationEvent.details) === canonicalStringify(rememberSemantic)
       && confirmationEvent.input_digest === expectedCodexDigest)
-    || (confirmationEvent.source === 'claude_hook'
+    || ((confirmationEvent.source === 'claude_hook' || confirmationEvent.source === 'gemini_hook')
       && confirmationEvent.input_digest === expectedClaudeDigest);
-  if (confirmationEvent.project_id !== project.id
+  if (confirmationEvent.project_id !== learningProject.id
       || confirmationRecord.record_id !== confirmationEvent.event_id
       || confirmationRecord.entity_id !== confirmationEvent.event_id
       || confirmationEvent.actor.kind !== 'user'
@@ -228,7 +232,7 @@ function handleSave(args = {}) {
       'user_confirmation_ref is not a trusted same-project remember control bound to this verbatim body'
     );
   }
-  const memoryDir = path.join(baseDir, 'projects', project.id, 'memory');
+  const memoryDir = path.join(baseDir, 'projects', memoryProject.id, 'memory');
   fs.mkdirSync(memoryDir, { recursive: true });
 
   const file = path.join(memoryDir, `${topic}.md`);
@@ -237,6 +241,11 @@ function handleSave(args = {}) {
   const entry = `<!-- memory:v5:${id} -->\n- ${date} [${confidence.toFixed(2)}] ${safeBody}\n`
     + `<!-- user-confirmation:${confirmationHash} -->\n\n`;
   fs.writeFileSync(file, existing + entry);
+  try {
+    const indexEntries = mergeMemoryEntries(collectMemoryEntries(memoryDir));
+    const rendered = formatMemoryIndexContent(indexEntries, memoryProject, undefined, { date });
+    fs.writeFileSync(path.join(memoryDir, 'MEMORY.md'), `${rendered.content.trimEnd()}\n`);
+  } catch {}
 
   return ok(
     `saved user-confirmed verbatim memory:v5:${id}`

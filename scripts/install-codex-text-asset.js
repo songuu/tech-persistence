@@ -70,28 +70,11 @@ function readTargetExpectation(target) {
   return { ...marketplaceExpectationFromRaw(raw), raw };
 }
 
-function convertCodexText(text) {
-  return [
-    [/CLAUDE\.md \/ AGENTS\.md/g, 'runtime instruction docs'],
-    [/CLAUDE\.md \+ AGENTS\.md/g, 'runtime instruction docs'],
-    [/~\/\.claude\/CLAUDE\.md/g, '~/.codex/AGENTS.md'],
-    [/~\/\.claude\/homunculus/g, '~/.codex/homunculus'],
-    [/CLAUDE_PROJECT_DIR/g, 'CODEX_PROJECT_DIR'],
-    [/CLAUDE\.md/g, 'AGENTS.md'],
-    [/\.claude\/commands/g, '.codex/commands'],
-    [/\.claude\/skills/g, '.codex/skills'],
-    [/\.claude\/rules/g, '.codex/rules'],
-    [/\.claude\/plans/g, '.codex/plans'],
-    [/\.claude/g, '.codex'],
-    [/Claude Code/g, 'Codex'],
-    [/Claude/g, 'Codex'],
-  ].reduce((result, [pattern, replacement]) => result.replace(pattern, replacement), text);
-}
-
-function isGeneratedBroken(raw) {
-  if (!raw) return false;
-  return /Codex\.md|\.Codex|~\/\.Codex|锛|銆|鏋|绛|璁|鍐|鐨|涓€/.test(raw.toString('utf8'));
-}
+const {
+  convertCodexText,
+  convertRuntimeText,
+  isGeneratedBroken,
+} = require('./lib/runtime-text-projection');
 
 function backupPathFor(target) {
   const timestamp = new Date().toISOString().replace(/[-:TZ.]/g, '').slice(0, 14);
@@ -117,9 +100,16 @@ function installCodexTextAsset(options = {}) {
   const mode = options.mode || 'overwrite';
   if (!MODES.has(mode)) throw new Error(`unsupported text asset mode: ${mode}`);
 
+  const runtime = String(options.runtime || 'codex').toLowerCase();
+  if (!['codex', 'gemini', 'claude', 'raw'].includes(runtime)) {
+    throw new Error(`unsupported text asset runtime: ${runtime}`);
+  }
   const target = resolveAllowedTarget(options.allowedRoot, options.target);
   const sourceText = readPlainSource(options.source);
-  const converted = Buffer.from(convertCodexText(sourceText), 'utf8');
+  const convertedText = runtime === 'raw'
+    ? sourceText.replace(/\r\n/g, '\n')
+    : convertRuntimeText(sourceText, runtime);
+  const converted = Buffer.from(convertedText, 'utf8');
   const expectation = readTargetExpectation(target);
 
   if (expectation.existed && expectation.raw.equals(converted)) {
@@ -167,7 +157,7 @@ function parseArgs(argv) {
   const options = {};
   for (let index = 0; index < argv.length; index += 1) {
     const argument = argv[index];
-    if (!['--allowed-root', '--source', '--target', '--mode'].includes(argument)) {
+    if (!['--allowed-root', '--source', '--target', '--mode', '--runtime'].includes(argument)) {
       throw new Error(`unknown argument: ${argument}`);
     }
     const value = argv[index + 1];
@@ -177,6 +167,7 @@ function parseArgs(argv) {
     else if (argument === '--source') options.source = value;
     else if (argument === '--target') options.target = value;
     else if (argument === '--mode') options.mode = value;
+    else if (argument === '--runtime') options.runtime = value;
   }
   return options;
 }
@@ -198,6 +189,7 @@ if (require.main === module) {
 
 module.exports = {
   convertCodexText,
+  convertRuntimeText,
   installCodexTextAsset,
   isGeneratedBroken,
   main,

@@ -6,6 +6,13 @@ deploy/postgres/.env.transcripts
 deploy/postgres/data/
 deploy/postgres/secrets/
 *.bak.*
+*.local.json
+.claude/settings.local.json
+.codex/settings.local.json
+.gemini/settings.local.json
+.ruff_cache/
+__pycache__/
+*.pyc
 docs/plans/.handoff/
 site/dist/
 site/.dist-staging-*/

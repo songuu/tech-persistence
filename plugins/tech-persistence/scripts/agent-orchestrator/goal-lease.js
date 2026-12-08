@@ -16,7 +16,7 @@ const GOAL_LEASE_AUDIT_SCHEMA = 'native-goal-lease-audit-generation-v1';
 const GOAL_LEASE_FENCE_GENERATION_SCHEMA = 'native-goal-lease-fence-generation-v1';
 const GOAL_LEASE_CLAIM_SCHEMA = 'native-goal-lease-private-claim-v1';
 const GOAL_LEASE_ABORTED_STAGE_SCHEMA = 'native-goal-lease-aborted-staging-v1';
-const RUNTIMES = new Set(['codex', 'claude']);
+const RUNTIMES = new Set(['codex', 'claude', 'gemini']);
 
 // Security boundary: controlRoot is owned by the runtime principal, lives
 // outside every provider workspace, and is writable only by coordinated
@@ -38,7 +38,7 @@ function validateInput(input) {
   if (!input || typeof input !== 'object') throw new Error('goal lease input is required');
   if (!String(input.runId || '').trim()) throw new Error('goal lease runId is required');
   if (!RUNTIMES.has(input.ownerRuntime)) {
-    throw new Error('goal lease ownerRuntime must be codex or claude');
+    throw new Error('goal lease ownerRuntime must be codex, claude, or gemini');
   }
   if (!String(input.hostRef || '').trim() || String(input.hostRef).length > 4096) {
     throw new Error('goal lease hostRef must be a non-empty opaque string up to 4096 characters');
@@ -2369,13 +2369,15 @@ function validateGoalLeaseForDispatch(existing, input = {}) {
     throw new Error(`goal lease run conflict: expected ${existing.runId}`);
   }
   if (!RUNTIMES.has(input.providerRuntime) && !(input.providerRuntime === 'openai-compatible' && input.providerIntent === 'read-only')) {
-    throw new Error('goal lease providerRuntime must be codex or claude');
+    throw new Error('goal lease providerRuntime must be codex, claude, or gemini');
   }
   const expectedRuntime = input.orchestrationOwner === 'codex-host'
     ? 'codex'
     : input.orchestrationOwner === 'claude-host'
       ? 'claude'
-      : null;
+      : input.orchestrationOwner === 'gemini-host'
+        ? 'gemini'
+        : null;
   if (input.orchestrationOwner !== 'tp' && !expectedRuntime) {
     throw new Error(`goal lease owner conflict: unknown orchestration owner ${input.orchestrationOwner}`);
   }

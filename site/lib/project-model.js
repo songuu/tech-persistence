@@ -46,6 +46,7 @@ const CATEGORY_BY_ID = new Map([
   ["learn", "memory"],
   ["review-learnings", "memory"],
   ["session-summary", "memory"],
+  ["self-learning", "evolution"],
   ["evolve", "evolution"],
   ["instinct-export", "evolution"],
   ["instinct-import", "evolution"],

@@ -159,12 +159,13 @@ function validateProviderRecovery(recovery, stageControl, input = {}) {
 
 function adapterId(profile, policy) {
   if (profile.runtime === 'openai-compatible') return 'openai-compatible-chat';
+  if (profile.runtime === 'gemini') return profile.adapter || 'gemini-print';
   if (profile.runtime === 'claude') return `claude-${policy.claude}`;
   return policy.codex === 'app-server' ? 'codex-app-server' : 'codex-exec';
 }
 
-function observedAdapterEvidence(providerKey, evidence) {
-  const profile = providerProfiles.profile({}, providerKey);
+function observedAdapterEvidence(providerKey, evidence, options = {}) {
+  const profile = providerProfiles.profile(options, providerKey);
   const input = evidence && typeof evidence === 'object'
     && !Array.isArray(evidence)
     ? evidence
@@ -341,7 +342,8 @@ function buildExecutionPlan(input = {}) {
     const capabilityEvidence = evidenceByProvider[definition.providerKey]
       ? observedAdapterEvidence(
         definition.providerKey,
-        evidenceByProvider[definition.providerKey]
+        evidenceByProvider[definition.providerKey],
+        options
       )
       : null;
     const stageControl = buildStageControl({

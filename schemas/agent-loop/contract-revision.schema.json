@@ -33,7 +33,7 @@
         "architectureConstraints": { "type": "array", "items": { "type": "string" } },
         "runtimeTargets": {
           "type": "array",
-          "items": { "type": "string", "enum": ["claude-code", "codex"] }
+          "items": { "type": "string", "enum": ["claude-code", "codex", "gemini"] }
         }
       }
     },

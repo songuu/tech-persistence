@@ -67,7 +67,7 @@ async function main() {
     assert.strictEqual(different.filter((result) => result.code !== 0).length, 1);
     assert.match(
       different.find((result) => result.code !== 0).stderr,
-      /turn-journal-update lock is active|different payload/
+      /turn-journal-update lock is active|turn-journal-update lock ownership changed while checking staleness|different payload/
     );
     const persisted = turnTransaction.readAuthoritativeTurnJournal(
       runDir,

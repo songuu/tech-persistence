@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "owner": "tech-persistence",
+  "runtime": "gemini",
+  "mode": "auto",
+  "profiles": [
+    "base",
+    "agent",
+    "infrastructure"
+  ],
+  "scopes": {
+    "base": [
+      "**/*"
+    ],
+    "agent": [
+      "**/agents/**/*",
+      "**/prompts/**/*",
+      "**/tools/**/*",
+      "**/skills/**/*",
+      "**/memory/**/*",
+      "**/evals/**/*",
+      "**/runtime/**/*"
+    ],
+    "infrastructure": [
+      "**/Dockerfile*",
+      "**/docker-compose*.yml",
+      "**/docker-compose*.yaml",
+      "**/compose*.yml",
+      "**/compose*.yaml",
+      "**/*.tf",
+      "**/deploy/**/*",
+      "**/infra/**/*",
+      "**/infrastructure/**/*",
+      "**/k8s/**/*",
+      "**/kubernetes/**/*",
+      "**/terraform/**/*",
+      "**/helm/**/*",
+      ".github/workflows/**/*"
+    ]
+  },
+  "evidence": [
+    {
+      "profile": "agent",
+      "source": "scripts/agent-orchestrator.js",
+      "signal": "agent prompt/tool/eval layout"
+    },
+    {
+      "profile": "infrastructure",
+      "source": ".github/workflows",
+      "signal": "deployment/infrastructure asset"
+    }
+  ],
+  "assets": [
+    {
+      "kind": "rule",
+      "profile": "agent",
+      "source": "profiles/agent/rules/architecture-agent.md",
+      "path": "rules/architecture-agent.md",
+      "sha256": "42d56a9c84643521728e0c9a62035a985c0572426566c16ab19427d4ebbab5ab"
+    },
+    {
+      "kind": "rule",
+      "profile": "base",
+      "source": "profiles/base/rules/architecture-base.md",
+      "path": "rules/architecture-base.md",
+      "sha256": "846f9fa10ef1a48381d61b7e7eb8d76a8e2abcb7151836035ba478f167efa184"
+    },
+    {
+      "kind": "rule",
+      "profile": "infrastructure",
+      "source": "profiles/infrastructure/rules/architecture-infrastructure.md",
+      "path": "rules/architecture-infrastructure.md",
+      "sha256": "0a4fd67573da32864a0a29ed0ef2c976ed8509ff5aa0b60c54f2da61686d1fe6"
+    },
+    {
+      "kind": "command",
+      "profile": "shared",
+      "source": ".claude/commands/debug-journal.md",
+      "path": "commands/debug-journal.md",
+      "sha256": "55380deb973e143d04a5cb812ad5bf391edcd48796faa905e8b1d1eddbab875b"
+    },
+    {
+      "kind": "command",
+      "profile": "shared",
+      "source": ".claude/commands/learn.md",
+      "path": "commands/learn.md",
+      "sha256": "0c1202980b53830475c7c751630623a728e92ab2b231c5e9c8de56168a00279e"
+    },
+    {
+      "kind": "command",
+      "profile": "shared",
+      "source": ".claude/commands/project-audit.md",
+      "path": "commands/project-audit.md",
+      "sha256": "193253485063b10626c87a3e769a5fbc22e893b0129c965a0d11dd0b7ecfebd9"
+    },
+    {
+      "kind": "command",
+      "profile": "shared",
+      "source": ".claude/commands/retrospective.md",
+      "path": "commands/retrospective.md",
+      "sha256": "cf1a8048fee8941f1fe7f6802d5eeabf426ae5adcb6767f86f1f82c15bc63e49"
+    },
+    {
+      "kind": "skill",
+      "profile": "shared",
+      "source": ".claude/skills/project-standards/SKILL.md",
+      "path": "skills/project-standards/SKILL.md",
+      "sha256": "cac8f5e236dee5097cc1adc22c996e630984286c224ffdbda89df7cc776dd2f0"
+    }
+  ],
+  "conflicts": [],
+  "attributes": {
+    "path": ".gitattributes",
+    "markerSha256": "88b56e3490f70129499e901afaafcfa6a93f46f7efe54fc6cf8c2c6eb62f56f2"
+  },
+  "entrypoint": {
+    "path": "GEMINI.md",
+    "markerSha256": "31908326737088d4e91a8e5fb39c0fc6aeb9527f6140becad6e45db388ac3bff"
+  }
+}

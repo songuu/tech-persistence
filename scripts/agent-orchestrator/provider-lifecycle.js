@@ -188,10 +188,10 @@ function providerRecoveryRecord(input = {}) {
   const sourceRefs = input.runtimeRefs && typeof input.runtimeRefs === 'object'
     ? input.runtimeRefs
     : {};
-  const runtimeRefs = runtime === 'claude'
+  const runtimeRefs = runtime === 'claude' || runtime === 'gemini'
     ? {
-      ...(sourceRefs.sessionId || sourceRefs.claudeSession
-        ? { sessionId: String(sourceRefs.sessionId || sourceRefs.claudeSession) }
+      ...(sourceRefs.sessionId || sourceRefs.claudeSession || sourceRefs.geminiSession
+        ? { sessionId: String(sourceRefs.sessionId || sourceRefs.claudeSession || sourceRefs.geminiSession) }
         : {}),
     }
     : {
@@ -202,7 +202,7 @@ function providerRecoveryRecord(input = {}) {
         ? { turnId: String(sourceRefs.turnId || sourceRefs.codexTurn) }
         : {}),
     };
-  const nativeRefAvailable = runtime === 'claude'
+  const nativeRefAvailable = runtime === 'claude' || runtime === 'gemini'
     ? Boolean(runtimeRefs.sessionId)
     : Boolean(runtimeRefs.threadId);
   const reconcileRequired = input.forceReconcile === true

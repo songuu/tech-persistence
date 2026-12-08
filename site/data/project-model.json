@@ -11,11 +11,11 @@
     "license": "MIT",
     "runtimeVersions": {
       "codex": "1.0.8",
-      "claudeCode": "1.0.1"
+      "claudeCode": "1.0.4"
     },
-    "buildId": "tp-1.0.8-d864d4b8f286",
-    "generatedAt": "2026-08-25T08:45:15.544Z",
-    "sourceHash": "d864d4b8f2869465ff917320e68f8c07b21e334a0d8acdd6152877ea4a881bf2"
+    "buildId": "tp-1.0.8-1a685e57f001",
+    "generatedAt": "2026-12-08T09:41:45.334Z",
+    "sourceHash": "1a685e57f001ca0dcfe782cc94461e297197b666650a34f706c24d68ec64452a"
   },
   "metrics": {
     "codexSkills": 33,
@@ -23,7 +23,7 @@
     "hooks": 14,
     "mcpTools": 10,
     "architectureDocs": 6,
-    "solutions": 50
+    "solutions": 65
   },
   "catalog": [
     {
@@ -468,7 +468,7 @@
       "name": "Self Learning",
       "description": "Codex-compatible entry point for the former /self-learning command. 用户行为驱动的可信自学习入口：采集、Episode、Candidate、TV、shadow 与人工治理",
       "type": "skill",
-      "category": "tooling",
+      "category": "evolution",
       "path": "plugins/tech-persistence/codex-skills/self-learning/SKILL.md",
       "sourceUrl": "https://github.com/songuu/tech-persistence/tree/main/plugins/tech-persistence/codex-skills/self-learning",
       "featured": false,
@@ -656,136 +656,130 @@
   ],
   "updates": [
     {
-      "date": "2026-08-21",
-      "title": "用户行为驱动 Agent 自学习框架 P0：可信证据、候选生命周期与发布门禁",
-      "summary": "目标不是让 Agent 把每次用户输入直接记成永久规则，而是建立一个可审计的学习闭环：观察用户行为、 操作、纠正、批准和任务结果，形成候选经验；只有经过证据、反例、评测、shadow 和人工批准的内容， 才允许影响后续 Agent 执行。",
-      "href": "https://github.com/songuu/tech-persistence/blob/main/docs/solutions/2026-08-21-user-behavior-self-learning-p0.md",
-      "path": "docs/solutions/2026-08-21-user-behavior-self-learning-p0.md",
-      "status": "completed",
-      "tags": [
-        "solution",
-        "self-learning",
-        "behavior-event",
-        "learning-candidate",
-        "authority",
-        "skill-evolution"
-      ]
-    },
-    {
-      "date": "2026-08-20",
-      "title": "mattpocock/skills + Cognitive Skill Engine v2.2 对当前 Skill 自进化架构的借鉴评估",
-      "summary": "当前 Tech Persistence（下称 TP）的 Skill 自进化不是一个已经闭环的“自动进化引擎”，而是一个 证据意识较强、关键安全边界正确、但当前 Codex 入口链首尚未接通、其余环节也只有局部确定性 支撑的半机械化工作流：",
-      "href": "https://github.com/songuu/tech-persistence/blob/main/docs/solutions/2026-08-20-mattpocock-skills-cse-self-evolution-eval.md",
-      "path": "docs/solutions/2026-08-20-mattpocock-skills-cse-self-evolution-eval.md",
+      "date": "2026-10-16",
+      "title": "Superpowers v7 复评：Brainstorming 应先理解意图，再选择工件路径",
+      "summary": "Superpowers v7 最值得借的不是新话术，而是 控制顺序：",
+      "href": "https://github.com/songuu/tech-persistence/blob/main/docs/solutions/2026-10-16-superpowers-v7-spec-brainstorming-eval.md",
+      "path": "docs/solutions/2026-10-16-superpowers-v7-spec-brainstorming-eval.md",
       "status": "completed",
       "tags": [
         "solution",
         "sibling-eval",
-        "skill-evolution",
-        "cognitive-skill-engine",
-        "architecture"
-      ]
-    },
-    {
-      "date": "2026-07-30",
-      "title": "ECC (Enterprise Claude Code) sibling-eval",
-      "summary": "目标用户判定：同类（dev-tooling）。这是罕见情况——[[feedbacktargetusermismatchinvalidatesborrow]] 的失效过滤器不拦，机制借鉴相关性最高的一次 sibling-eval。但\"同类\"≠\"同规模\"：ECC 的 enterprise/multi-harness/team 驱动在 solo TP 多数失效（targetuser_fit 普遍 partial/mismatch）。",
-      "href": "https://github.com/songuu/tech-persistence/blob/main/docs/solutions/2026-06-05-ecc-eval.md",
-      "path": "docs/solutions/2026-06-05-ecc-eval.md",
-      "status": "reviewed",
-      "tags": [
-        "solution",
-        "sibling-eval",
-        "ecc",
-        "harness",
-        "parity",
-        "instinct",
-        "security",
-        "distribution"
-      ]
-    },
-    {
-      "date": "2026-07-01",
-      "title": "obra/superpowers + garrytan/gstack 2026-06 更新评估 — 可借鉴项收敛到 token、安全、决策可见性、eval 隔离",
-      "summary": "用户请求：研究 obra/superpowers 和 garrytan/gstack 最近一个月更新了哪些内容，以及哪些值得直接借鉴到当前 tech-persistence 架构里。",
-      "href": "https://github.com/songuu/tech-persistence/blob/main/docs/solutions/2026-07-01-superpowers-gstack-june-2026-eval.md",
-      "path": "docs/solutions/2026-07-01-superpowers-gstack-june-2026-eval.md",
-      "status": "draft",
-      "tags": [
-        "solution",
-        "sibling-eval",
-        "external-reference",
         "superpowers",
-        "gstack",
-        "architecture"
+        "v7",
+        "spec",
+        "brainstorming"
       ]
     },
     {
-      "date": "2026-06-17",
-      "title": "Sibling-eval：Claude /goal × Codex /goal 原生命令 vs TP /sprint --goal（收窄到原生 goal 原语）",
-      "summary": "用户问\"结合 Claude Code 自带的 /goal 和 Codex 自带的 /goal，TP 当前架构的 /sprint --goal 需要改进哪里\"。作用域严格收窄到两个 runtime 各自的原生 /goal 命令本身，排除 Claude Dynamic Workflows / /loop / cron / Routines / fan-out（那些不是 /goal）。对比对象是 TP /sprint --goal（纯 markdown 协议 MVP，无宿主进程，…",
-      "href": "https://github.com/songuu/tech-persistence/blob/main/docs/solutions/2026-06-17-native-goal-sibling-eval.md",
-      "path": "docs/solutions/2026-06-17-native-goal-sibling-eval.md",
+      "date": "2026-10-12",
+      "title": "DeepSeek Harness 的不可变 Codex 插件引导边界",
+      "summary": "DeepSeek 作为 Harness 的模型后端时，真正持有文件和命令能力的仍是 Codex CLI tool host。隔离的 task-local provider home 默认没有 Tech Persistence plugin，因此 /command 与 $skill 即使能被模型理解，也不能被可靠发现和执行。若在模型所在的 sandbox 内临时安装 plugin，模型又能改写 hooks、MCP、skills、配置或验收 receipt，形成同一主体自装、自…",
+      "href": "https://github.com/songuu/tech-persistence/blob/main/docs/solutions/2026-10-12-deepseek-harness-immutable-plugin-bootstrap.md",
+      "path": "docs/solutions/2026-10-12-deepseek-harness-immutable-plugin-bootstrap.md",
+      "status": "documented",
+      "tags": [
+        "solution",
+        "harness",
+        "deepseek",
+        "codex",
+        "plugin",
+        "security",
+        "bwrap"
+      ]
+    },
+    {
+      "date": "2026-09-09",
+      "title": "Superpowers Spec/Brainstorming 复评：架构任务需要稳定、可追踪的 design authority",
+      "summary": "这两项不是旁支，而是 v6.3 对 TP 最值得借鉴的主线：",
+      "href": "https://github.com/songuu/tech-persistence/blob/main/docs/solutions/2026-09-09-superpowers-spec-brainstorming-eval.md",
+      "path": "docs/solutions/2026-09-09-superpowers-spec-brainstorming-eval.md",
       "status": "completed",
       "tags": [
         "solution",
         "sibling-eval",
-        "goal-mode",
-        "claude-code",
-        "codex"
+        "superpowers",
+        "spec",
+        "brainstorming"
       ]
     },
     {
-      "date": "2026-06-15",
-      "title": "Sibling-eval：BMAD-METHOD + SuperClaude_Framework vs tech-persistence",
-      "summary": "两个被评项规模都远大于 solo 自用的 TP（BMAD 团队敏捷 AI 方法论 / SuperClaude Claude-Code-only 配置框架），但「高 stars ≠ 借鉴理由」。19 个候选经多 agent 对抗核验（refute-by-default，每条 verdict 带 file:line 代码锚定）后：0 borrow / 0 adapt / 2 backlog（YAGNI-gated）/ 17 reject。",
-      "href": "https://github.com/songuu/tech-persistence/blob/main/docs/solutions/2026-06-15-bmad-superclaude-eval.md",
-      "path": "docs/solutions/2026-06-15-bmad-superclaude-eval.md",
-      "status": "reviewed",
-      "tags": [
-        "sibling-eval",
-        "external-reference",
-        "bmad",
-        "superclaude",
-        "identity-question-first",
-        "convergent-evolution",
-        "refute-by-default"
-      ]
-    },
-    {
-      "date": "2026-06-15",
-      "title": "Sibling-eval：MoAI-ADK (modu-ai) vs tech-persistence",
-      "summary": "MoAI-ADK = SPEC-First 重量级生产级 agentic 编码 harness（Go 单二进制 CLI，38,700+ 行 / 38 包，24-28 agents + 47-52 skills，Plan→Run→Sync→PR 全生命周期 + DB 管理 + design pipeline + GLM tmux 多 LLM）。规模与定位远超 solo 自用、纯 markdown+jsonl 的 TP。",
-      "href": "https://github.com/songuu/tech-persistence/blob/main/docs/solutions/2026-06-15-moai-adk-eval.md",
-      "path": "docs/solutions/2026-06-15-moai-adk-eval.md",
-      "status": "reviewed",
-      "tags": [
-        "sibling-eval",
-        "external-reference",
-        "moai-adk",
-        "identity-question-first",
-        "convergent-evolution",
-        "refute-by-default",
-        "target-user-mismatch",
-        "adversarial-verified"
-      ]
-    },
-    {
-      "date": "2026-06-09",
-      "title": "phuryn/pm-skills PRD 技能/命令评估 — 0 直接借鉴（目标用户错配）+ 2 收敛进化 + 1 不实施 follow-up",
-      "summary": "用户请求：\"--auto 对比下 https://github.dev/phuryn/pm-skills，主要是里面的 PRD 相关的技能和命令\"。",
-      "href": "https://github.com/songuu/tech-persistence/blob/main/docs/solutions/2026-06-09-pm-skills-eval.md",
-      "path": "docs/solutions/2026-06-09-pm-skills-eval.md",
-      "status": "draft",
+      "date": "2026-09-04",
+      "title": "Superpowers v6.1.1-v6.3 增量评估：借一项，验证六项，不融合整套方法论",
+      "summary": "Superpowers 最近几版的主线不是“又多支持几个 agent”，而是把昂贵、易漂移的 SDD 流程变成更可见、更省 seat 的控制循环。对 Tech Persistence，现阶段只有一项具备足够本地用户价值证据，可进入 P1：",
+      "href": "https://github.com/songuu/tech-persistence/blob/main/docs/solutions/2026-09-04-superpowers-v63-eval.md",
+      "path": "docs/solutions/2026-09-04-superpowers-v63-eval.md",
+      "status": "completed",
       "tags": [
         "solution",
         "sibling-eval",
-        "external-reference",
-        "identity-question-first",
-        "target-user-mismatch",
-        "convergent-evolution",
-        "prd",
-        "pm-skills"
+        "superpowers",
+        "testing",
+        "multi-agent"
+      ]
+    },
+    {
+      "date": "2026-09-03",
+      "title": "Harness 生产资格中的 OS 能力与 Transcript 消费边界",
+      "summary": "受控 Linux 上的任务可以入队，但 provider 启动或 Transcript 最终同步会停滞；单独的模型 canary、旧 Transcript timer 绿色和 HTTP 200 都不能证明登录任务全链路完成。",
+      "href": "https://github.com/songuu/tech-persistence/blob/main/docs/solutions/2026-09-03-harness-production-qualification-boundaries.md",
+      "path": "docs/solutions/2026-09-03-harness-production-qualification-boundaries.md",
+      "status": "documented",
+      "tags": [
+        "solution",
+        "harness",
+        "transcript",
+        "linux",
+        "systemd",
+        "postgresql"
+      ]
+    },
+    {
+      "date": "2026-09-03",
+      "title": "Sprint 中 Harness 与 Transcript 的使用必须分层核证",
+      "summary": "用户无法从普通 /sprint 输出判断某次执行是否真实经过 Harness，也无法区分 Transcript 只是存在于宿主本地、已进入 outbox、获得 ack、已写入 PostgreSQL，还是确实与该 Sprint 绑定。",
+      "href": "https://github.com/songuu/tech-persistence/blob/main/docs/solutions/2026-09-03-sprint-runtime-evidence.md",
+      "path": "docs/solutions/2026-09-03-sprint-runtime-evidence.md",
+      "status": "documented",
+      "tags": [
+        "solution",
+        "sprint",
+        "harness",
+        "transcript",
+        "postgresql",
+        "evidence"
+      ]
+    },
+    {
+      "date": "2026-09-03",
+      "title": "Sprint 运行时不能绑定固定 Provider",
+      "summary": "/sprint 在当前宿主本可继续执行时，因为另一个可选 provider（例如 Claude Code）的安装、登录或 OAuth 状态异常而停在 Plan，并要求用户登录该固定品牌。实际环境可能只有 Codex、只有 Claude Code、两者都没有但存在其他可执行框架，或根本没有可用执行宿主。",
+      "href": "https://github.com/songuu/tech-persistence/blob/main/docs/solutions/2026-09-03-sprint-runtime-portability.md",
+      "path": "docs/solutions/2026-09-03-sprint-runtime-portability.md",
+      "status": "documented",
+      "tags": [
+        "solution",
+        "sprint",
+        "runtime",
+        "provider",
+        "harness",
+        "architecture"
+      ]
+    },
+    {
+      "date": "2026-09-03",
+      "title": "Windows 插件安装器的 CLI 能力对齐与事务恢复",
+      "summary": "Windows 执行 powershell -ExecutionPolicy Bypass -File .\\install-all.ps1 -All 时，Claude 插件安装报 unknown option '--yes'，Codex 安装则因 PATH 中的旧 CLI 缺少 plugin add/list 命令而失败。失败后的安装事务还会停在 rollback-failed。",
+      "href": "https://github.com/songuu/tech-persistence/blob/main/docs/solutions/2026-09-03-windows-plugin-installer-cli-parity.md",
+      "path": "docs/solutions/2026-09-03-windows-plugin-installer-cli-parity.md",
+      "status": "documented",
+      "tags": [
+        "solution",
+        "windows",
+        "codex",
+        "claude",
+        "installer",
+        "transaction"
       ]
     }
   ],
@@ -977,7 +971,7 @@
   ],
   "source": {
     "algorithm": "sha256",
-    "hash": "d864d4b8f2869465ff917320e68f8c07b21e334a0d8acdd6152877ea4a881bf2",
+    "hash": "1a685e57f001ca0dcfe782cc94461e297197b666650a34f706c24d68ec64452a",
     "files": [
       {
         "path": "docs/architecture/2026-05-28-evolution-overview.md",
@@ -986,8 +980,8 @@
       },
       {
         "path": "docs/architecture/agent-loop-pipeline-architecture.md",
-        "sha256": "6447547b3e1af4608038667d91959d2351ca6d310db82add8a1e866b64c899e5",
-        "bytes": 26367
+        "sha256": "7ecb8ab177c9c8d564b703e5f7cdb0be01d183f79eb9bddf7afced55dd51f6cc",
+        "bytes": 30656
       },
       {
         "path": "docs/architecture/agent-loop-v6-root-architecture.md",
@@ -1260,8 +1254,83 @@
         "bytes": 13512
       },
       {
+        "path": "docs/solutions/2026-09-01-agent-harness-authority-promotion.md",
+        "sha256": "07fe639b61907b4b41330107000155dc0891b6a98cbc76657cf41706d3175185",
+        "bytes": 1944
+      },
+      {
+        "path": "docs/solutions/2026-09-01-external-runtime-live-promotion.md",
+        "sha256": "5f8437257d74a239bfff988e3a6539ac5b5d4d13ca9007a4efd9903c57b3692c",
+        "bytes": 2468
+      },
+      {
+        "path": "docs/solutions/2026-09-01-provider-os-identity-boundary.md",
+        "sha256": "adfaf0253c540df3e6277ee6647d372075482e8d722de388828780012b7c6c12",
+        "bytes": 3496
+      },
+      {
+        "path": "docs/solutions/2026-09-01-shadow-acceptance-evidence-boundary.md",
+        "sha256": "d6f63d6dc3ccb98f3113aae16805d0a9e4fcab892839f1de5e9b0b1e99e16f43",
+        "bytes": 8453
+      },
+      {
+        "path": "docs/solutions/2026-09-02-auth-business-admission-and-shutdown.md",
+        "sha256": "abe32380fe1e8a27fee38e626b86a3410105eb08ec653fb1bf9959a33dcfb357",
+        "bytes": 2957
+      },
+      {
+        "path": "docs/solutions/2026-09-02-harness-wiring-evidence-boundaries.md",
+        "sha256": "e6f21b0383ecf13629673b74e521dccba1808499c03e67d3da6b28982f235ded",
+        "bytes": 5128
+      },
+      {
+        "path": "docs/solutions/2026-09-02-task-authorization-row-locks.md",
+        "sha256": "31a8d0fa756dd8dafeb15defc92057be611ba5d688ccd51b1a5a6268ad8af546",
+        "bytes": 3356
+      },
+      {
+        "path": "docs/solutions/2026-09-03-harness-production-qualification-boundaries.md",
+        "sha256": "49473bd985358a8ff96df99a7ec7f06af094ad90ff958d4f2eaece067abf13fe",
+        "bytes": 4460
+      },
+      {
+        "path": "docs/solutions/2026-09-03-sprint-runtime-evidence.md",
+        "sha256": "33643d2597b45d75781fac61c6a225018bcfc95146ca794fb0b93d7a672495e8",
+        "bytes": 2562
+      },
+      {
+        "path": "docs/solutions/2026-09-03-sprint-runtime-portability.md",
+        "sha256": "a429a27b9a9299b80d2ed9e652313b9a5e4ad308227f87f0eff49458ab9f3300",
+        "bytes": 4421
+      },
+      {
+        "path": "docs/solutions/2026-09-03-windows-plugin-installer-cli-parity.md",
+        "sha256": "bdeb21d418c1b4ae6665db665a238b2905f7fe8928e19a859b037e7592b3719b",
+        "bytes": 5058
+      },
+      {
+        "path": "docs/solutions/2026-09-04-superpowers-v63-eval.md",
+        "sha256": "e13ddfd5607877814574bd02f829899683a128832564c5bb340476556b15c153",
+        "bytes": 9579
+      },
+      {
+        "path": "docs/solutions/2026-09-09-superpowers-spec-brainstorming-eval.md",
+        "sha256": "e768dbc91a614d2d0f9907302eee14fb0416622df36e752facddf8d139d0e60c",
+        "bytes": 10583
+      },
+      {
+        "path": "docs/solutions/2026-10-12-deepseek-harness-immutable-plugin-bootstrap.md",
+        "sha256": "1633f03664367c03d8a15b215172c73b9777927e5623894325ba12feb838790e",
+        "bytes": 4943
+      },
+      {
+        "path": "docs/solutions/2026-10-16-superpowers-v7-spec-brainstorming-eval.md",
+        "sha256": "802941375f504adc96703fb5c66cd0de93499eefa7745bbe91d2b9d80d92c7ad",
+        "bytes": 9374
+      },
+      {
         "path": "plugins/tech-persistence/.claude-plugin/plugin.json",
-        "sha256": "f8ac135d23aa93d7f75cfa29f766eea61202dd2f0a791e9ecd5ed531a942a5e4",
+        "sha256": "f1a164af9741f23a8c8d8f955e7572371bb81d82132c907db406336fe95ad4b5",
         "bytes": 532
       },
       {
@@ -1275,9 +1344,224 @@
         "bytes": 1777
       },
       {
+        "path": "plugins/tech-persistence/codex-hooks/agent-orchestrator/acceptance-evaluator.js",
+        "sha256": "b9ddec8902920a28364322a9a73456c4e019893913c492f8faad04326a09d8c9",
+        "bytes": 105461
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/agent-orchestrator/acceptance-shadow-report.js",
+        "sha256": "2a271c2305d35755919319534a611ff67d9caec0b2ee32bca520999d99ca36c8",
+        "bytes": 30528
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/agent-orchestrator/bounded-context-reader.js",
+        "sha256": "e49e0941f2a710f5c99515f73ef28633cdd6b33d233951e982198ec757d68af3",
+        "bytes": 2007
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/agent-orchestrator/capability-router.js",
+        "sha256": "b7296adeef979a61abfe4e3135f27bbcf8b91ba2ac4b277cec9fe5447e5a86aa",
+        "bytes": 11171
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/agent-orchestrator/completion-gate.js",
+        "sha256": "5b3156a3382cc7cdacc05dd6ea91ef1363f7f1c38a4f81aee1ecc32b3131f3d1",
+        "bytes": 9491
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/agent-orchestrator/control-store.js",
+        "sha256": "623cb86cbb8fc717f0ed3501c07da6aadaed029a1734c7b968a29a2fe139bf52",
+        "bytes": 13468
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/agent-orchestrator/drift-detector.js",
+        "sha256": "7e948c78b49386cc96f9b563251806700ce0a7e0adfbb29149f548ad134997ad",
+        "bytes": 4997
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/agent-orchestrator/execution-envelopes.js",
+        "sha256": "7bd0093368af0da3099ea4787388bb7a1da50d74e23e8f310ab6d2ef09fac3a0",
+        "bytes": 27824
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/agent-orchestrator/external-runtime-config.js",
+        "sha256": "a585b3fddea82ec1a9b6065cf7d0ee53ee7c82e234063802a2cfb9740d5767c4",
+        "bytes": 6277
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/agent-orchestrator/external-runtime-governance.js",
+        "sha256": "77e14e9d7b8e3859fe1d987472206fbdf3de356fbcead321b70377910e4691cf",
+        "bytes": 4126
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/agent-orchestrator/external-runtime-invocation.js",
+        "sha256": "a9839538fe5ff33fc88763799e675ea0e1f305d1c2ce96bcd3b3a586708cd693",
+        "bytes": 5455
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/agent-orchestrator/freeze-receipt.js",
+        "sha256": "286f02108a4f1962319eeb6d58a05f7a2794c49e45ac3b961d75a2319cfc42b0",
+        "bytes": 3800
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/agent-orchestrator/global-contract.js",
+        "sha256": "195b804d586e957ca49c994a22a61fe6d686eaadcee5fb22865782c59f4f6ee6",
+        "bytes": 6348
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/agent-orchestrator/goal-lease.js",
+        "sha256": "ad42675bf6eec135c8257d236045ed42c26e4e1f738d0292cbc7b427cfd1afcb",
+        "bytes": 92289
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/agent-orchestrator/locks.js",
+        "sha256": "f261df4e0cb0535ac1cf123279ab976b4a118c8856c8d7d16c6f060eb40152b7",
+        "bytes": 3643
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/agent-orchestrator/managed-invocation.js",
+        "sha256": "ff146f7d3bd1cf0f91af0bf63509a5760d0f686a6655e343a7913efa48ef9d41",
+        "bytes": 1923
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/agent-orchestrator/native-execution-control.js",
+        "sha256": "7708c63a06befea2ce212ae49adad7f7eed8d99a26006a92eaba5ca88b9b21f0",
+        "bytes": 16628
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/agent-orchestrator/native-runtime-canary.js",
+        "sha256": "6588f9f8c49519cd8856a8120b88223ffd5b4b1c4511e005844fafd66c627a06",
+        "bytes": 5984
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/agent-orchestrator/operator-review-packet.js",
+        "sha256": "a2fa66f238fbb2d38dd732a65c43b1dbb95ef12a37c48557f4b82c6fa9c4b9d9",
+        "bytes": 5628
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/agent-orchestrator/pipeline-providers.js",
+        "sha256": "5db9aa00c5449bd3089d27ae5e56500d62d12cf163de9866d0a8e7c0fdc92b2d",
+        "bytes": 52900
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/agent-orchestrator/pipeline-state.js",
+        "sha256": "64825c47e6660a1f248ae5f73eaa626843066b841f1b29de8fb9dd48e14cb544",
+        "bytes": 6437
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/agent-orchestrator/pipeline.js",
+        "sha256": "68a9c009287d746714fcd236c80b767df02f1bdd93de724ae4a8125920743c40",
+        "bytes": 39844
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/agent-orchestrator/policy-gates.js",
+        "sha256": "335d193d9c1d690ade10236a9799509ce69752b6bd962dc1eab189ed13ad1157",
+        "bytes": 3702
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/agent-orchestrator/provider-adapter-registry.js",
+        "sha256": "f4e5fc4554e0442efd4ec6db99761e992c2fcb2e4756f42ae9ce3132c1a36717",
+        "bytes": 1760
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/agent-orchestrator/provider-lifecycle.js",
+        "sha256": "6bee98451390c173781713a945974a72e4c8160048d5e13cca4ae752be7dfbad",
+        "bytes": 9014
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/agent-orchestrator/provider-profiles.js",
+        "sha256": "cdd78c6bf8ddf24cf3ec6969d19c33822b937a66bfc14fea4d93b8b51b262823",
+        "bytes": 3962
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/agent-orchestrator/queue.js",
+        "sha256": "b0fea9ee0364f402665cc0dc47883a3f42727626c9448fd4df1a43c629ef2632",
+        "bytes": 4042
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/agent-orchestrator/reconciliation.js",
+        "sha256": "807892d63939e5919ed590943550df0ed154860d28fdd47d9b3cf7cc36d35056",
+        "bytes": 2662
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/agent-orchestrator/review.js",
+        "sha256": "a2ab5645ad72911220fee0085978541c724d92e80ef0dc47a33f8eaabce1562c",
+        "bytes": 6039
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/agent-orchestrator/run-lock.js",
+        "sha256": "e046d79641dbb616e1193cd6190224d0314ecfa460febe3e50799821e05b2663",
+        "bytes": 47065
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/agent-orchestrator/runtime-adapters.js",
+        "sha256": "3a23797375fe69467a6dd595c1cd9580f7394bc72494e1f77cfb320857c03775",
+        "bytes": 21730
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/agent-orchestrator/runtime-capabilities.js",
+        "sha256": "940cbedd6fea14e522d1fabdb00c4c2abeb02163222d1a320ddf5a96b5787c07",
+        "bytes": 8253
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/agent-orchestrator/runtime-capability-evidence.js",
+        "sha256": "49258f510e92d3d1117879c77c55e5acb83e0e97f6e8f75914ad96d8203d9502",
+        "bytes": 2185
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/agent-orchestrator/scheduler-control.js",
+        "sha256": "5ec7efcc1681ee62c3bde46cbca8b8d622e8003c2aa3b3b95f7464c981533805",
+        "bytes": 13725
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/agent-orchestrator/scheduler-hint.js",
+        "sha256": "d1ceef8420ccd4540d1e9192126a2d87e22164d76095db4e8141e279529ebe0b",
+        "bytes": 6508
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/agent-orchestrator/slice-normalizer.js",
+        "sha256": "854d1ea1dd0aa717e90e17fd3f276f764a58d36cc1be26f5ed9d19075befcfa3",
+        "bytes": 7163
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/agent-orchestrator/slice-planner.js",
+        "sha256": "e3c81ab01b450f2b996cd5e9fbfa9e81967d802dea6ed2bde2b2eababfc5666b",
+        "bytes": 9662
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/agent-orchestrator/slice-runner.js",
+        "sha256": "d52fc83da0f290767c64df41def5a5ce1fc4e6fe46e03b0f7a9b405f4c31f1ae",
+        "bytes": 9262
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/agent-orchestrator/structured-output.js",
+        "sha256": "a8bad7e619380bfb29e719843f4170151eac9de6e788b71d758e7addcc177b5e",
+        "bytes": 13359
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/agent-orchestrator/turn-budget.js",
+        "sha256": "85003cc7adf21c342d5564ae6a39c6cb8ed50be0662ccea56c9c3551299f3c03",
+        "bytes": 22918
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/agent-orchestrator/turn-transaction.js",
+        "sha256": "29019700c054eefd92c7618dc2b0cdce42212f6b8bef78007264c666219c8581",
+        "bytes": 32608
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/agent-orchestrator/validation-command-policy.js",
+        "sha256": "6440e89025261ec2101738802d60776ced5e3ab9585e1281c1358f6e6fa5c6e7",
+        "bytes": 8502
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/agent-orchestrator/validation-runner.js",
+        "sha256": "b4016644c271834838e5fb9ab1e117772b87585e84432658cc3f84294c60ad4e",
+        "bytes": 9890
+      },
+      {
         "path": "plugins/tech-persistence/codex-hooks/codex-behavior-hook.js",
-        "sha256": "76bbffac07d1e9935787b66c3aae717ef2fee3f991d3d6f0a9e07ad3852c2bad",
-        "bytes": 26847
+        "sha256": "88bd9de682799b4d0648b8781b482e7c3ca9709d432ecfb5f90d257b69e561d7",
+        "bytes": 27021
       },
       {
         "path": "plugins/tech-persistence/codex-hooks/codex-lifecycle-evidence.js",
@@ -1305,14 +1589,44 @@
         "bytes": 3091
       },
       {
+        "path": "plugins/tech-persistence/codex-hooks/lib/acceptance-contract.js",
+        "sha256": "602acf0f8374d5ad2eca79445e9239a96bcd1d5a150c1a0e66cbcfb16292c1a2",
+        "bytes": 12336
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/lib/acceptance-feedback.js",
+        "sha256": "73558aa48dc081755734b9d5010483a309fd1613e6b7a4f1758b391878e84e2c",
+        "bytes": 7404
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/lib/acceptance-postgres-authority-client.js",
+        "sha256": "9ee51153861fb35ce27c8f7368aa04b2cfe356828299719468bc1278acfce944",
+        "bytes": 3321
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/lib/acceptance-postgres-authority.js",
+        "sha256": "5ebf1d88a4231e34d230642204fbd411da9573263937540fba414a3f3deac057",
+        "bytes": 12984
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/lib/acceptance-postgres-env.js",
+        "sha256": "49052ef77eb35e362d3b28d8ba4a5dbbad4e5f96ac1c314a7d4f17eccbb5a643",
+        "bytes": 2614
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/lib/acceptance-user-confirmation-control.js",
+        "sha256": "f5083e14b18d8aca45edcbd5c1581acac9518ed0020175ed7ff94e269e3e201a",
+        "bytes": 2600
+      },
+      {
         "path": "plugins/tech-persistence/codex-hooks/lib/behavior-episodes.js",
         "sha256": "d5214506c8c7e6c5b99af355539c3b21d9be2b021db9629b4c7637322ef30daf",
         "bytes": 26088
       },
       {
         "path": "plugins/tech-persistence/codex-hooks/lib/behavior-events.js",
-        "sha256": "97049febc66b8baf6aa7cf1bc15c0589fb3a0cd11c3d7c79e5e5d454dbffe5bc",
-        "bytes": 32459
+        "sha256": "c61682e88a4e868e12d1a49d2c96c4023400fa59fcbc64c536d2f26f70e9cf65",
+        "bytes": 43559
       },
       {
         "path": "plugins/tech-persistence/codex-hooks/lib/clarifications.js",
@@ -1321,13 +1635,18 @@
       },
       {
         "path": "plugins/tech-persistence/codex-hooks/lib/codex-active-sprint.js",
-        "sha256": "c313a8c1059cda8d03ada3cfe308f7a14d0dafe37f260c72759757ac2fa3931e",
-        "bytes": 96454
+        "sha256": "b36d73561b20fe2256697d2621b54bdcd091cd6065bab4f4e22549b113973a56",
+        "bytes": 238352
       },
       {
         "path": "plugins/tech-persistence/codex-hooks/lib/codex-hook-registry.js",
         "sha256": "eaa7fe50264d71df306019d4081f3e7d89d8113c045748d53c5714c2d30356ac",
         "bytes": 4456
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/lib/codex-sprint-acceptance.js",
+        "sha256": "10df64878c70eec1d21536e58b1959a8238eec2a07a46b4c54e5fd8893bba06f",
+        "bytes": 7614
       },
       {
         "path": "plugins/tech-persistence/codex-hooks/lib/codex-transcript-postgres.js",
@@ -1340,9 +1659,29 @@
         "bytes": 31411
       },
       {
+        "path": "plugins/tech-persistence/codex-hooks/lib/gemini-hook-registry.js",
+        "sha256": "1103941b1f7ee5d28fbab6f6d0baf254cde6aa52a0b5dfb31f95748711bde5b8",
+        "bytes": 3735
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/lib/harness-event-projection.js",
+        "sha256": "3e4f4b3dce40cd81f7a9fec7002cac6d22df23825a8f5b7b3164d11ebb832670",
+        "bytes": 477
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/lib/harness-events.js",
+        "sha256": "1d591d4049a5ea9a690fb267476310f7cac5169e119e7982bcd78be67198e538",
+        "bytes": 1283
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/lib/harness-transcript-postgres.js",
+        "sha256": "c0f4803532085ce2948d3c8e8014281b1673b0df604c50d498f81e3b289eef29",
+        "bytes": 7561
+      },
+      {
         "path": "plugins/tech-persistence/codex-hooks/lib/hook-registry.js",
-        "sha256": "ac2602eda9c023d2ea1cb319d0b14b4fe961108205829857100e307361cd1329",
-        "bytes": 7909
+        "sha256": "a71368263e22241846ffa81c814e7bdf4b820629f005ca7f14b1f9a031202286",
+        "bytes": 8233
       },
       {
         "path": "plugins/tech-persistence/codex-hooks/lib/knowledge-drift.js",
@@ -1355,14 +1694,24 @@
         "bytes": 88373
       },
       {
+        "path": "plugins/tech-persistence/codex-hooks/lib/loopback-http.js",
+        "sha256": "20314d199520a6c39231bec621511b3c6960948309e59ef0709db9146dbc3b7a",
+        "bytes": 2316
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/lib/managed-plugin-inventory.js",
+        "sha256": "4efa701ec7eb808eed84602fff566ab74f72b5375aa51a88cb35ae24f0585995",
+        "bytes": 2697
+      },
+      {
         "path": "plugins/tech-persistence/codex-hooks/lib/memory-search.js",
         "sha256": "0b8da2f5f42c5a6dbdc4dc4ea4afce3be4e28ded71b5c89071fe63e9f20f9e74",
         "bytes": 19869
       },
       {
         "path": "plugins/tech-persistence/codex-hooks/lib/memory-tools.js",
-        "sha256": "efead95904a09fc00cc0b1db64a1c9111860a54955b9c79387c095cec7eaeccb",
-        "bytes": 23406
+        "sha256": "eed0efaf456da83bc6801b58d827a73dd123d6ec9e7867a8c9700d6deeb61df4",
+        "bytes": 23971
       },
       {
         "path": "plugins/tech-persistence/codex-hooks/lib/memory-v5.js",
@@ -1370,9 +1719,39 @@
         "bytes": 20753
       },
       {
+        "path": "plugins/tech-persistence/codex-hooks/lib/private-runtime-env.js",
+        "sha256": "3a75177143db29cf6c2bef4e29882c215e4b1df732aa9c394f599c9edcb9009c",
+        "bytes": 957
+      },
+      {
         "path": "plugins/tech-persistence/codex-hooks/lib/project-identity.js",
         "sha256": "3e8ec0b3ed666f9ff2c6add623282c6550d3c578630559de4f7259dac7f7b8ec",
         "bytes": 4323
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/lib/prompt-recall-worker.js",
+        "sha256": "9cd322d3b71daf805df4a3bb05ebff8f91307ae830526adca8060c95737f9b96",
+        "bytes": 1636
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/lib/prompt-receipt-outbox.js",
+        "sha256": "50a62aadbd7ee33e9dd41a881e051c8a19d4a87bc96d0a5639834fd8a438bd0b",
+        "bytes": 27277
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/lib/prompt-receipt-recovery.js",
+        "sha256": "daad3eaa55cda0a2eae329572afb5fdd899fe9a6f2669e3b00d73da385f78c79",
+        "bytes": 5696
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/lib/prompt-receipt-worker.js",
+        "sha256": "c23512bcb12154f8eae041e4bc9e2625d2a1e821ae55717c0fa55ca876e5541a",
+        "bytes": 3843
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/lib/prompt-transcript-binding.js",
+        "sha256": "34762cf89f1dea5ad6addd9b366889b879221c7020f4d2d8cda130394ce85c3b",
+        "bytes": 7835
       },
       {
         "path": "plugins/tech-persistence/codex-hooks/lib/recall-usage.js",
@@ -1386,8 +1765,33 @@
       },
       {
         "path": "plugins/tech-persistence/codex-hooks/lib/runtime-paths.js",
-        "sha256": "71048c6cb7b857e0bd509e14b68a06cdaa723dccabee19ec5c16111cdd46bdd4",
-        "bytes": 7577
+        "sha256": "0a4aacf4451035780b2175c0be08d4351eb648cc2e091fd9c74e39aba8f02789",
+        "bytes": 9946
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/lib/runtime-text-projection.js",
+        "sha256": "b49e24a68a4da7eb06d8ecea3373f0cf7deac2e2b2ad447c47aa55cc14e67142",
+        "bytes": 4642
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/lib/runtime-transcript-outbox.js",
+        "sha256": "336e58c3e23350e3742fdc43764e4cd6468be6b6e47ed507a5635d99ce4cf101",
+        "bytes": 1324
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/lib/runtime-transcript-postgres.js",
+        "sha256": "4c82607364e2f4f981901b7160e1da91b91c7b1b4313f92974ff1fd0530bd2e1",
+        "bytes": 4023
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/lib/runtime-transcript-spool.js",
+        "sha256": "86f260ce4d2b24bcd1c6f3e608f71562a1b95cc462ddb3ee156aea0d8108c15f",
+        "bytes": 4636
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/lib/runtime-transcript-worker.js",
+        "sha256": "16ea9116460d56fb07c85bc2f7b7c5c8abaa50c8087d0a68fdce7043d7df6971",
+        "bytes": 4215
       },
       {
         "path": "plugins/tech-persistence/codex-hooks/lib/self-learning-canonical.js",
@@ -1400,14 +1804,19 @@
         "bytes": 27705
       },
       {
+        "path": "plugins/tech-persistence/codex-hooks/lib/self-learning-local-recovery-guard.js",
+        "sha256": "96a256ea68a318ba88332084892e9b4c98d51c6f505ba019693c67fdd67ba4b0",
+        "bytes": 8059
+      },
+      {
         "path": "plugins/tech-persistence/codex-hooks/lib/self-learning-service.js",
-        "sha256": "b22ae398c604996fe67cb8d14578b6170fb07affe0135ef01984efb81a82fcfe",
-        "bytes": 39776
+        "sha256": "1bf466af0f49903fea34b807bf3141c5c0d12bee4f6c3bcc66b685a716dbe0ef",
+        "bytes": 40109
       },
       {
         "path": "plugins/tech-persistence/codex-hooks/lib/self-learning-store.js",
-        "sha256": "43ddfbfe681ee3d2f5c260bca3e3f68722de05c27431e835e396603b40b804ad",
-        "bytes": 48232
+        "sha256": "97c41ccb8ebdbf1e9470b332fd7b3b5a48a87bd9018f4d549afc39f28b1e78a5",
+        "bytes": 63730
       },
       {
         "path": "plugins/tech-persistence/codex-hooks/lib/skill-eval-cases.js",
@@ -1430,6 +1839,16 @@
         "bytes": 2686
       },
       {
+        "path": "plugins/tech-persistence/codex-hooks/lib/sprint-progress.js",
+        "sha256": "ec01e02a61f522306854176b61e721e4eb5ee03ac2f825249ca2bd31b443855c",
+        "bytes": 1869
+      },
+      {
+        "path": "plugins/tech-persistence/codex-hooks/lib/transcript-source-adapters.js",
+        "sha256": "16a3edb0d7aa347ec3644e488530141bc2c9162332e808776a737401074f1216",
+        "bytes": 17176
+      },
+      {
         "path": "plugins/tech-persistence/codex-hooks/lib/usage-aggregator.js",
         "sha256": "dba2b76a6cd93d51ae2096b903a61e2bd51cb5fc8db883723fe6b9ec2f305648",
         "bytes": 8559
@@ -1441,38 +1860,38 @@
       },
       {
         "path": "plugins/tech-persistence/codex-hooks/run-hook.js",
-        "sha256": "95e91641be2a97e027b520c2455523abca59df1a7de89e8050c31b404c8049c7",
-        "bytes": 2130
+        "sha256": "2bda0eeed236e0c46ac0fd5f1473c0a97fcbf4d89ffccc239ef9054042781592",
+        "bytes": 3450
       },
       {
         "path": "plugins/tech-persistence/codex-skills/agent-loop/SKILL.md",
-        "sha256": "d1a04e4cb3f6f568431a97152359eb94aa69ffa78219474711aadbeef8e2fcc3",
-        "bytes": 22681
+        "sha256": "19fc279306c86c8999357f02784e6c73a4e592c343bca649a3fca6ca6ce1a59b",
+        "bytes": 25575
       },
       {
         "path": "plugins/tech-persistence/codex-skills/caveman-commit/SKILL.md",
-        "sha256": "20af021237c776c77e5f23eb661b160b83a69208d4c18c24b83ea1c4c24d9fae",
-        "bytes": 2575
+        "sha256": "6f77b2b0907c2631c63ec3db96b154fd92819c0bce67c1c155b00d127b0a0042",
+        "bytes": 2513
       },
       {
         "path": "plugins/tech-persistence/codex-skills/caveman-compress/SKILL.md",
-        "sha256": "2e3ac41c8bf3e77901d1f6385f08ed905516431e7340a56ec8561366472ac94f",
-        "bytes": 4787
+        "sha256": "12eec90591f7b017d8e484235567b876a4f993f1a103ec583c880a0bec39168c",
+        "bytes": 4680
       },
       {
         "path": "plugins/tech-persistence/codex-skills/caveman-help/SKILL.md",
-        "sha256": "da8ff901835cee94e70e47a118246061ba5a00152f7bda5e735788edc8b664b2",
-        "bytes": 1344
+        "sha256": "c1380037d8ca621ade27b5c8c12f0c0f71fecb7d8167f068a9d360253bbcf1ee",
+        "bytes": 1345
       },
       {
         "path": "plugins/tech-persistence/codex-skills/caveman-review/SKILL.md",
-        "sha256": "c5471d667a6f373e793b5880ffd5788b4eb9e68643473adaf927f232debeed4b",
-        "bytes": 2823
+        "sha256": "e990a9c5596e80d8467ad7eba89fbf5708ce575b58587eb29814e3af3e096049",
+        "bytes": 2771
       },
       {
         "path": "plugins/tech-persistence/codex-skills/caveman/SKILL.md",
-        "sha256": "2c82035f1b47ed3b494ef92a4142e631eabcc348d79db288e432923ae45a19a9",
-        "bytes": 1807
+        "sha256": "0b91c0b18f90562badcda2ac3f040234b74f7f8ae426d8b4991c3bf8f8099b4b",
+        "bytes": 1808
       },
       {
         "path": "plugins/tech-persistence/codex-skills/checkpoint/SKILL.md",
@@ -1481,18 +1900,18 @@
       },
       {
         "path": "plugins/tech-persistence/codex-skills/compound/SKILL.md",
-        "sha256": "dc43a3806c8df2e85e2783c933a2cb4e217a503516fce05e9031e4e5ac3aaaf6",
-        "bytes": 3886
+        "sha256": "cd580b9ef4d8d3765a5727190266edde132494acf7218daa02f2c65287eb684d",
+        "bytes": 4092
       },
       {
         "path": "plugins/tech-persistence/codex-skills/context-handoff/SKILL.md",
-        "sha256": "ebc59b3f73515805e208c5b153c9305c688e4edc7ef2816d19d61c1b01bbe309",
-        "bytes": 4087
+        "sha256": "b830ab192ee453e20fdc73f05712b1bc9d5a12fcf0034152cbf66fc37609318b",
+        "bytes": 4109
       },
       {
         "path": "plugins/tech-persistence/codex-skills/continuous-learning/SKILL.md",
-        "sha256": "7bb3e630c734566dcacb0af5b7ea653504c8fdeaa5c83f3a485096ff07741d54",
-        "bytes": 4062
+        "sha256": "67a939665f32a2ca07aba1293f38f7850942c917f32280e323e18c8af042daaf",
+        "bytes": 4113
       },
       {
         "path": "plugins/tech-persistence/codex-skills/evolve/SKILL.md",
@@ -1521,18 +1940,18 @@
       },
       {
         "path": "plugins/tech-persistence/codex-skills/memory/SKILL.md",
-        "sha256": "6b0a0c3e1b680660e15434541d3493822426ab68c96f49b202ce580eb628513d",
-        "bytes": 1690
+        "sha256": "b11db30c38fc75010f54b1d62ab66714ad9c204043b946944129765e4b98de44",
+        "bytes": 1691
       },
       {
         "path": "plugins/tech-persistence/codex-skills/plan/SKILL.md",
-        "sha256": "db67d5b7778e3427871af744d2a4e009f68cbed18c4e18482944e25a2501cb80",
-        "bytes": 1583
+        "sha256": "119703e283df4fe307d96e70acb1fb6a95ba16e8c6367d0168828698ed0a1803",
+        "bytes": 4024
       },
       {
         "path": "plugins/tech-persistence/codex-skills/prototype-workflow/SKILL.md",
-        "sha256": "18e3f384c2a8a862f5966f4a8966aec5889b98987b391a3f7c434997c40023ec",
-        "bytes": 1041
+        "sha256": "61ba585a7898dfe0fa756293f268687ba18002df6844e23b9cb5be5646557a34",
+        "bytes": 1057
       },
       {
         "path": "plugins/tech-persistence/codex-skills/prototype/SKILL.md",
@@ -1546,8 +1965,8 @@
       },
       {
         "path": "plugins/tech-persistence/codex-skills/review/SKILL.md",
-        "sha256": "f8525955b38b13c187505d9e19d09c87897e0f0958a6b5ffa3676643f1ed29cb",
-        "bytes": 1864
+        "sha256": "32250ecf62b9b36713a4f8566c195c90e684ed125312cdee3e06ad1a44a5221a",
+        "bytes": 3434
       },
       {
         "path": "plugins/tech-persistence/codex-skills/self-learning/SKILL.md",
@@ -1586,13 +2005,13 @@
       },
       {
         "path": "plugins/tech-persistence/codex-skills/sprint/SKILL.md",
-        "sha256": "bf6504b1205c46f9a172745ad21c320ec386c27964d7e3c15604d760d61e0cb1",
-        "bytes": 3953
+        "sha256": "2b67ba16f94bd80f92cf47a9617f92137d36b3fafdc07f2945eca9511117af10",
+        "bytes": 4085
       },
       {
         "path": "plugins/tech-persistence/codex-skills/test-strategy/SKILL.md",
-        "sha256": "6cfe79d885c9fe280da00d15f6fb1c09c59f0c2d342b507570522f8d3c6743bc",
-        "bytes": 1044
+        "sha256": "345ae97e00c0a9a887d16eb8aa10b10997ce4b095a9eab575bc1c1b1f26998ef",
+        "bytes": 1062
       },
       {
         "path": "plugins/tech-persistence/codex-skills/test/SKILL.md",
@@ -1601,13 +2020,13 @@
       },
       {
         "path": "plugins/tech-persistence/codex-skills/think/SKILL.md",
-        "sha256": "0d539431640f0730e6f9c2c0405b0d631fb8d8eb196568ea819311e93de0378b",
-        "bytes": 1472
+        "sha256": "c2d78f2d7ed68e41389c148452ace200a8488645e52df089d703ee720711210c",
+        "bytes": 3463
       },
       {
         "path": "plugins/tech-persistence/codex-skills/work/SKILL.md",
-        "sha256": "221a8424e2e9844ac19a57c0a3cfe4d4fecc7d0bc8d90d6a8075b14ee3982a03",
-        "bytes": 2043
+        "sha256": "b10678072175e58e162fdfd8ffb6bcf83387997490cca4c02508d143a679be1f",
+        "bytes": 2523
       },
       {
         "path": "plugins/tech-persistence/hooks/caveman-activate.js",
@@ -1616,8 +2035,8 @@
       },
       {
         "path": "plugins/tech-persistence/hooks/evaluate-session.js",
-        "sha256": "2c89e5842eef34da6ac01caf6efecfaf6ff099b18b5bfb6f38144142c16279ef",
-        "bytes": 49656
+        "sha256": "20e20cdb77e99e94e8b119f7a413556e5d4d40487db4d5eee5a5d65724ca233f",
+        "bytes": 49461
       },
       {
         "path": "plugins/tech-persistence/hooks/guard-handoff-path.js",
@@ -1626,13 +2045,43 @@
       },
       {
         "path": "plugins/tech-persistence/hooks/hooks.json",
-        "sha256": "7b9321d5551f7cb1d53ca1a93d30e0a8fc4200f667255cd72668a3e3d7568a4e",
-        "bytes": 2098
+        "sha256": "47cb640aad23cccd62e33df0588b795a2d568429b1efbde194ed52d4eb17a7d6",
+        "bytes": 2132
       },
       {
         "path": "plugins/tech-persistence/hooks/inject-context.js",
-        "sha256": "4e3d886e663247e35cb592ea41b8eb4a22ab56fb2deabb5e8f42817e59333765",
-        "bytes": 33037
+        "sha256": "6167de06b27e5ef0b49d3d4362380c6ffc98cbab687ac78a79634f1b39da991b",
+        "bytes": 35228
+      },
+      {
+        "path": "plugins/tech-persistence/hooks/lib/acceptance-contract.js",
+        "sha256": "602acf0f8374d5ad2eca79445e9239a96bcd1d5a150c1a0e66cbcfb16292c1a2",
+        "bytes": 12336
+      },
+      {
+        "path": "plugins/tech-persistence/hooks/lib/acceptance-feedback.js",
+        "sha256": "73558aa48dc081755734b9d5010483a309fd1613e6b7a4f1758b391878e84e2c",
+        "bytes": 7404
+      },
+      {
+        "path": "plugins/tech-persistence/hooks/lib/acceptance-postgres-authority-client.js",
+        "sha256": "9ee51153861fb35ce27c8f7368aa04b2cfe356828299719468bc1278acfce944",
+        "bytes": 3321
+      },
+      {
+        "path": "plugins/tech-persistence/hooks/lib/acceptance-postgres-authority.js",
+        "sha256": "5ebf1d88a4231e34d230642204fbd411da9573263937540fba414a3f3deac057",
+        "bytes": 12984
+      },
+      {
+        "path": "plugins/tech-persistence/hooks/lib/acceptance-postgres-env.js",
+        "sha256": "49052ef77eb35e362d3b28d8ba4a5dbbad4e5f96ac1c314a7d4f17eccbb5a643",
+        "bytes": 2614
+      },
+      {
+        "path": "plugins/tech-persistence/hooks/lib/acceptance-user-confirmation-control.js",
+        "sha256": "f5083e14b18d8aca45edcbd5c1581acac9518ed0020175ed7ff94e269e3e201a",
+        "bytes": 2600
       },
       {
         "path": "plugins/tech-persistence/hooks/lib/behavior-episodes.js",
@@ -1641,8 +2090,8 @@
       },
       {
         "path": "plugins/tech-persistence/hooks/lib/behavior-events.js",
-        "sha256": "97049febc66b8baf6aa7cf1bc15c0589fb3a0cd11c3d7c79e5e5d454dbffe5bc",
-        "bytes": 32459
+        "sha256": "c61682e88a4e868e12d1a49d2c96c4023400fa59fcbc64c536d2f26f70e9cf65",
+        "bytes": 43559
       },
       {
         "path": "plugins/tech-persistence/hooks/lib/clarifications.js",
@@ -1650,9 +2099,29 @@
         "bytes": 7048
       },
       {
+        "path": "plugins/tech-persistence/hooks/lib/gemini-hook-registry.js",
+        "sha256": "1103941b1f7ee5d28fbab6f6d0baf254cde6aa52a0b5dfb31f95748711bde5b8",
+        "bytes": 3735
+      },
+      {
+        "path": "plugins/tech-persistence/hooks/lib/harness-event-projection.js",
+        "sha256": "3e4f4b3dce40cd81f7a9fec7002cac6d22df23825a8f5b7b3164d11ebb832670",
+        "bytes": 477
+      },
+      {
+        "path": "plugins/tech-persistence/hooks/lib/harness-events.js",
+        "sha256": "1d591d4049a5ea9a690fb267476310f7cac5169e119e7982bcd78be67198e538",
+        "bytes": 1283
+      },
+      {
+        "path": "plugins/tech-persistence/hooks/lib/harness-transcript-postgres.js",
+        "sha256": "c0f4803532085ce2948d3c8e8014281b1673b0df604c50d498f81e3b289eef29",
+        "bytes": 7561
+      },
+      {
         "path": "plugins/tech-persistence/hooks/lib/hook-registry.js",
-        "sha256": "ac2602eda9c023d2ea1cb319d0b14b4fe961108205829857100e307361cd1329",
-        "bytes": 7909
+        "sha256": "a71368263e22241846ffa81c814e7bdf4b820629f005ca7f14b1f9a031202286",
+        "bytes": 8233
       },
       {
         "path": "plugins/tech-persistence/hooks/lib/knowledge-drift.js",
@@ -1665,14 +2134,24 @@
         "bytes": 88373
       },
       {
+        "path": "plugins/tech-persistence/hooks/lib/loopback-http.js",
+        "sha256": "20314d199520a6c39231bec621511b3c6960948309e59ef0709db9146dbc3b7a",
+        "bytes": 2316
+      },
+      {
+        "path": "plugins/tech-persistence/hooks/lib/managed-plugin-inventory.js",
+        "sha256": "4efa701ec7eb808eed84602fff566ab74f72b5375aa51a88cb35ae24f0585995",
+        "bytes": 2697
+      },
+      {
         "path": "plugins/tech-persistence/hooks/lib/memory-search.js",
         "sha256": "0b8da2f5f42c5a6dbdc4dc4ea4afce3be4e28ded71b5c89071fe63e9f20f9e74",
         "bytes": 19869
       },
       {
         "path": "plugins/tech-persistence/hooks/lib/memory-tools.js",
-        "sha256": "efead95904a09fc00cc0b1db64a1c9111860a54955b9c79387c095cec7eaeccb",
-        "bytes": 23406
+        "sha256": "eed0efaf456da83bc6801b58d827a73dd123d6ec9e7867a8c9700d6deeb61df4",
+        "bytes": 23971
       },
       {
         "path": "plugins/tech-persistence/hooks/lib/memory-v5.js",
@@ -1680,9 +2159,39 @@
         "bytes": 20753
       },
       {
+        "path": "plugins/tech-persistence/hooks/lib/private-runtime-env.js",
+        "sha256": "3a75177143db29cf6c2bef4e29882c215e4b1df732aa9c394f599c9edcb9009c",
+        "bytes": 957
+      },
+      {
         "path": "plugins/tech-persistence/hooks/lib/project-identity.js",
         "sha256": "3e8ec0b3ed666f9ff2c6add623282c6550d3c578630559de4f7259dac7f7b8ec",
         "bytes": 4323
+      },
+      {
+        "path": "plugins/tech-persistence/hooks/lib/prompt-recall-worker.js",
+        "sha256": "9cd322d3b71daf805df4a3bb05ebff8f91307ae830526adca8060c95737f9b96",
+        "bytes": 1636
+      },
+      {
+        "path": "plugins/tech-persistence/hooks/lib/prompt-receipt-outbox.js",
+        "sha256": "50a62aadbd7ee33e9dd41a881e051c8a19d4a87bc96d0a5639834fd8a438bd0b",
+        "bytes": 27277
+      },
+      {
+        "path": "plugins/tech-persistence/hooks/lib/prompt-receipt-recovery.js",
+        "sha256": "daad3eaa55cda0a2eae329572afb5fdd899fe9a6f2669e3b00d73da385f78c79",
+        "bytes": 5696
+      },
+      {
+        "path": "plugins/tech-persistence/hooks/lib/prompt-receipt-worker.js",
+        "sha256": "c23512bcb12154f8eae041e4bc9e2625d2a1e821ae55717c0fa55ca876e5541a",
+        "bytes": 3843
+      },
+      {
+        "path": "plugins/tech-persistence/hooks/lib/prompt-transcript-binding.js",
+        "sha256": "34762cf89f1dea5ad6addd9b366889b879221c7020f4d2d8cda130394ce85c3b",
+        "bytes": 7835
       },
       {
         "path": "plugins/tech-persistence/hooks/lib/recall-usage.js",
@@ -1696,8 +2205,33 @@
       },
       {
         "path": "plugins/tech-persistence/hooks/lib/runtime-paths.js",
-        "sha256": "71048c6cb7b857e0bd509e14b68a06cdaa723dccabee19ec5c16111cdd46bdd4",
-        "bytes": 7577
+        "sha256": "0a4aacf4451035780b2175c0be08d4351eb648cc2e091fd9c74e39aba8f02789",
+        "bytes": 9946
+      },
+      {
+        "path": "plugins/tech-persistence/hooks/lib/runtime-text-projection.js",
+        "sha256": "b49e24a68a4da7eb06d8ecea3373f0cf7deac2e2b2ad447c47aa55cc14e67142",
+        "bytes": 4642
+      },
+      {
+        "path": "plugins/tech-persistence/hooks/lib/runtime-transcript-outbox.js",
+        "sha256": "336e58c3e23350e3742fdc43764e4cd6468be6b6e47ed507a5635d99ce4cf101",
+        "bytes": 1324
+      },
+      {
+        "path": "plugins/tech-persistence/hooks/lib/runtime-transcript-postgres.js",
+        "sha256": "4c82607364e2f4f981901b7160e1da91b91c7b1b4313f92974ff1fd0530bd2e1",
+        "bytes": 4023
+      },
+      {
+        "path": "plugins/tech-persistence/hooks/lib/runtime-transcript-spool.js",
+        "sha256": "86f260ce4d2b24bcd1c6f3e608f71562a1b95cc462ddb3ee156aea0d8108c15f",
+        "bytes": 4636
+      },
+      {
+        "path": "plugins/tech-persistence/hooks/lib/runtime-transcript-worker.js",
+        "sha256": "16ea9116460d56fb07c85bc2f7b7c5c8abaa50c8087d0a68fdce7043d7df6971",
+        "bytes": 4215
       },
       {
         "path": "plugins/tech-persistence/hooks/lib/self-learning-canonical.js",
@@ -1710,14 +2244,19 @@
         "bytes": 27705
       },
       {
+        "path": "plugins/tech-persistence/hooks/lib/self-learning-local-recovery-guard.js",
+        "sha256": "96a256ea68a318ba88332084892e9b4c98d51c6f505ba019693c67fdd67ba4b0",
+        "bytes": 8059
+      },
+      {
         "path": "plugins/tech-persistence/hooks/lib/self-learning-service.js",
-        "sha256": "b22ae398c604996fe67cb8d14578b6170fb07affe0135ef01984efb81a82fcfe",
-        "bytes": 39776
+        "sha256": "1bf466af0f49903fea34b807bf3141c5c0d12bee4f6c3bcc66b685a716dbe0ef",
+        "bytes": 40109
       },
       {
         "path": "plugins/tech-persistence/hooks/lib/self-learning-store.js",
-        "sha256": "43ddfbfe681ee3d2f5c260bca3e3f68722de05c27431e835e396603b40b804ad",
-        "bytes": 48232
+        "sha256": "97c41ccb8ebdbf1e9470b332fd7b3b5a48a87bd9018f4d549afc39f28b1e78a5",
+        "bytes": 63730
       },
       {
         "path": "plugins/tech-persistence/hooks/lib/skill-eval-cases.js",
@@ -1740,6 +2279,16 @@
         "bytes": 2686
       },
       {
+        "path": "plugins/tech-persistence/hooks/lib/sprint-progress.js",
+        "sha256": "ec01e02a61f522306854176b61e721e4eb5ee03ac2f825249ca2bd31b443855c",
+        "bytes": 1869
+      },
+      {
+        "path": "plugins/tech-persistence/hooks/lib/transcript-source-adapters.js",
+        "sha256": "16a3edb0d7aa347ec3644e488530141bc2c9162332e808776a737401074f1216",
+        "bytes": 17176
+      },
+      {
         "path": "plugins/tech-persistence/hooks/lib/usage-aggregator.js",
         "sha256": "dba2b76a6cd93d51ae2096b903a61e2bd51cb5fc8db883723fe6b9ec2f305648",
         "bytes": 8559
@@ -1751,8 +2300,8 @@
       },
       {
         "path": "plugins/tech-persistence/hooks/prompt-submit.js",
-        "sha256": "d377adeaf6ce8f60ad496210d373b19b638dc876af445798152b79f55aafebfc",
-        "bytes": 18456
+        "sha256": "8e46a345f9b1dd3ded9fdc274dede701cac19a2a495bff5a6cf7762cea592351",
+        "bytes": 27461
       },
       {
         "path": "plugins/tech-persistence/hooks/run-hook.cmd",
@@ -1761,8 +2310,38 @@
       },
       {
         "path": "plugins/tech-persistence/hooks/run-hook.js",
-        "sha256": "3c4e7bc004e619f42a442518f46b6644df41907fc1b7b4cf86b696d8a67b385b",
-        "bytes": 2101
+        "sha256": "70fef4771d6faea762d99102c3794dffa702a7e3a1394c16dd9d365011238c49",
+        "bytes": 3422
+      },
+      {
+        "path": "plugins/tech-persistence/mcp/lib/acceptance-contract.js",
+        "sha256": "602acf0f8374d5ad2eca79445e9239a96bcd1d5a150c1a0e66cbcfb16292c1a2",
+        "bytes": 12336
+      },
+      {
+        "path": "plugins/tech-persistence/mcp/lib/acceptance-feedback.js",
+        "sha256": "73558aa48dc081755734b9d5010483a309fd1613e6b7a4f1758b391878e84e2c",
+        "bytes": 7404
+      },
+      {
+        "path": "plugins/tech-persistence/mcp/lib/acceptance-postgres-authority-client.js",
+        "sha256": "9ee51153861fb35ce27c8f7368aa04b2cfe356828299719468bc1278acfce944",
+        "bytes": 3321
+      },
+      {
+        "path": "plugins/tech-persistence/mcp/lib/acceptance-postgres-authority.js",
+        "sha256": "5ebf1d88a4231e34d230642204fbd411da9573263937540fba414a3f3deac057",
+        "bytes": 12984
+      },
+      {
+        "path": "plugins/tech-persistence/mcp/lib/acceptance-postgres-env.js",
+        "sha256": "49052ef77eb35e362d3b28d8ba4a5dbbad4e5f96ac1c314a7d4f17eccbb5a643",
+        "bytes": 2614
+      },
+      {
+        "path": "plugins/tech-persistence/mcp/lib/acceptance-user-confirmation-control.js",
+        "sha256": "f5083e14b18d8aca45edcbd5c1581acac9518ed0020175ed7ff94e269e3e201a",
+        "bytes": 2600
       },
       {
         "path": "plugins/tech-persistence/mcp/lib/behavior-episodes.js",
@@ -1771,8 +2350,8 @@
       },
       {
         "path": "plugins/tech-persistence/mcp/lib/behavior-events.js",
-        "sha256": "97049febc66b8baf6aa7cf1bc15c0589fb3a0cd11c3d7c79e5e5d454dbffe5bc",
-        "bytes": 32459
+        "sha256": "c61682e88a4e868e12d1a49d2c96c4023400fa59fcbc64c536d2f26f70e9cf65",
+        "bytes": 43559
       },
       {
         "path": "plugins/tech-persistence/mcp/lib/clarifications.js",
@@ -1780,9 +2359,29 @@
         "bytes": 7048
       },
       {
+        "path": "plugins/tech-persistence/mcp/lib/gemini-hook-registry.js",
+        "sha256": "1103941b1f7ee5d28fbab6f6d0baf254cde6aa52a0b5dfb31f95748711bde5b8",
+        "bytes": 3735
+      },
+      {
+        "path": "plugins/tech-persistence/mcp/lib/harness-event-projection.js",
+        "sha256": "3e4f4b3dce40cd81f7a9fec7002cac6d22df23825a8f5b7b3164d11ebb832670",
+        "bytes": 477
+      },
+      {
+        "path": "plugins/tech-persistence/mcp/lib/harness-events.js",
+        "sha256": "1d591d4049a5ea9a690fb267476310f7cac5169e119e7982bcd78be67198e538",
+        "bytes": 1283
+      },
+      {
+        "path": "plugins/tech-persistence/mcp/lib/harness-transcript-postgres.js",
+        "sha256": "c0f4803532085ce2948d3c8e8014281b1673b0df604c50d498f81e3b289eef29",
+        "bytes": 7561
+      },
+      {
         "path": "plugins/tech-persistence/mcp/lib/hook-registry.js",
-        "sha256": "ac2602eda9c023d2ea1cb319d0b14b4fe961108205829857100e307361cd1329",
-        "bytes": 7909
+        "sha256": "a71368263e22241846ffa81c814e7bdf4b820629f005ca7f14b1f9a031202286",
+        "bytes": 8233
       },
       {
         "path": "plugins/tech-persistence/mcp/lib/knowledge-drift.js",
@@ -1795,14 +2394,24 @@
         "bytes": 88373
       },
       {
+        "path": "plugins/tech-persistence/mcp/lib/loopback-http.js",
+        "sha256": "20314d199520a6c39231bec621511b3c6960948309e59ef0709db9146dbc3b7a",
+        "bytes": 2316
+      },
+      {
+        "path": "plugins/tech-persistence/mcp/lib/managed-plugin-inventory.js",
+        "sha256": "4efa701ec7eb808eed84602fff566ab74f72b5375aa51a88cb35ae24f0585995",
+        "bytes": 2697
+      },
+      {
         "path": "plugins/tech-persistence/mcp/lib/memory-search.js",
         "sha256": "0b8da2f5f42c5a6dbdc4dc4ea4afce3be4e28ded71b5c89071fe63e9f20f9e74",
         "bytes": 19869
       },
       {
         "path": "plugins/tech-persistence/mcp/lib/memory-tools.js",
-        "sha256": "efead95904a09fc00cc0b1db64a1c9111860a54955b9c79387c095cec7eaeccb",
-        "bytes": 23406
+        "sha256": "eed0efaf456da83bc6801b58d827a73dd123d6ec9e7867a8c9700d6deeb61df4",
+        "bytes": 23971
       },
       {
         "path": "plugins/tech-persistence/mcp/lib/memory-v5.js",
@@ -1810,9 +2419,39 @@
         "bytes": 20753
       },
       {
+        "path": "plugins/tech-persistence/mcp/lib/private-runtime-env.js",
+        "sha256": "3a75177143db29cf6c2bef4e29882c215e4b1df732aa9c394f599c9edcb9009c",
+        "bytes": 957
+      },
+      {
         "path": "plugins/tech-persistence/mcp/lib/project-identity.js",
         "sha256": "3e8ec0b3ed666f9ff2c6add623282c6550d3c578630559de4f7259dac7f7b8ec",
         "bytes": 4323
+      },
+      {
+        "path": "plugins/tech-persistence/mcp/lib/prompt-recall-worker.js",
+        "sha256": "9cd322d3b71daf805df4a3bb05ebff8f91307ae830526adca8060c95737f9b96",
+        "bytes": 1636
+      },
+      {
+        "path": "plugins/tech-persistence/mcp/lib/prompt-receipt-outbox.js",
+        "sha256": "50a62aadbd7ee33e9dd41a881e051c8a19d4a87bc96d0a5639834fd8a438bd0b",
+        "bytes": 27277
+      },
+      {
+        "path": "plugins/tech-persistence/mcp/lib/prompt-receipt-recovery.js",
+        "sha256": "daad3eaa55cda0a2eae329572afb5fdd899fe9a6f2669e3b00d73da385f78c79",
+        "bytes": 5696
+      },
+      {
+        "path": "plugins/tech-persistence/mcp/lib/prompt-receipt-worker.js",
+        "sha256": "c23512bcb12154f8eae041e4bc9e2625d2a1e821ae55717c0fa55ca876e5541a",
+        "bytes": 3843
+      },
+      {
+        "path": "plugins/tech-persistence/mcp/lib/prompt-transcript-binding.js",
+        "sha256": "34762cf89f1dea5ad6addd9b366889b879221c7020f4d2d8cda130394ce85c3b",
+        "bytes": 7835
       },
       {
         "path": "plugins/tech-persistence/mcp/lib/recall-usage.js",
@@ -1826,8 +2465,33 @@
       },
       {
         "path": "plugins/tech-persistence/mcp/lib/runtime-paths.js",
-        "sha256": "71048c6cb7b857e0bd509e14b68a06cdaa723dccabee19ec5c16111cdd46bdd4",
-        "bytes": 7577
+        "sha256": "0a4aacf4451035780b2175c0be08d4351eb648cc2e091fd9c74e39aba8f02789",
+        "bytes": 9946
+      },
+      {
+        "path": "plugins/tech-persistence/mcp/lib/runtime-text-projection.js",
+        "sha256": "b49e24a68a4da7eb06d8ecea3373f0cf7deac2e2b2ad447c47aa55cc14e67142",
+        "bytes": 4642
+      },
+      {
+        "path": "plugins/tech-persistence/mcp/lib/runtime-transcript-outbox.js",
+        "sha256": "336e58c3e23350e3742fdc43764e4cd6468be6b6e47ed507a5635d99ce4cf101",
+        "bytes": 1324
+      },
+      {
+        "path": "plugins/tech-persistence/mcp/lib/runtime-transcript-postgres.js",
+        "sha256": "4c82607364e2f4f981901b7160e1da91b91c7b1b4313f92974ff1fd0530bd2e1",
+        "bytes": 4023
+      },
+      {
+        "path": "plugins/tech-persistence/mcp/lib/runtime-transcript-spool.js",
+        "sha256": "86f260ce4d2b24bcd1c6f3e608f71562a1b95cc462ddb3ee156aea0d8108c15f",
+        "bytes": 4636
+      },
+      {
+        "path": "plugins/tech-persistence/mcp/lib/runtime-transcript-worker.js",
+        "sha256": "16ea9116460d56fb07c85bc2f7b7c5c8abaa50c8087d0a68fdce7043d7df6971",
+        "bytes": 4215
       },
       {
         "path": "plugins/tech-persistence/mcp/lib/self-learning-canonical.js",
@@ -1840,14 +2504,19 @@
         "bytes": 27705
       },
       {
+        "path": "plugins/tech-persistence/mcp/lib/self-learning-local-recovery-guard.js",
+        "sha256": "96a256ea68a318ba88332084892e9b4c98d51c6f505ba019693c67fdd67ba4b0",
+        "bytes": 8059
+      },
+      {
         "path": "plugins/tech-persistence/mcp/lib/self-learning-service.js",
-        "sha256": "b22ae398c604996fe67cb8d14578b6170fb07affe0135ef01984efb81a82fcfe",
-        "bytes": 39776
+        "sha256": "1bf466af0f49903fea34b807bf3141c5c0d12bee4f6c3bcc66b685a716dbe0ef",
+        "bytes": 40109
       },
       {
         "path": "plugins/tech-persistence/mcp/lib/self-learning-store.js",
-        "sha256": "43ddfbfe681ee3d2f5c260bca3e3f68722de05c27431e835e396603b40b804ad",
-        "bytes": 48232
+        "sha256": "97c41ccb8ebdbf1e9470b332fd7b3b5a48a87bd9018f4d549afc39f28b1e78a5",
+        "bytes": 63730
       },
       {
         "path": "plugins/tech-persistence/mcp/lib/skill-eval-cases.js",
@@ -1870,6 +2539,16 @@
         "bytes": 2686
       },
       {
+        "path": "plugins/tech-persistence/mcp/lib/sprint-progress.js",
+        "sha256": "ec01e02a61f522306854176b61e721e4eb5ee03ac2f825249ca2bd31b443855c",
+        "bytes": 1869
+      },
+      {
+        "path": "plugins/tech-persistence/mcp/lib/transcript-source-adapters.js",
+        "sha256": "16a3edb0d7aa347ec3644e488530141bc2c9162332e808776a737401074f1216",
+        "bytes": 17176
+      },
+      {
         "path": "plugins/tech-persistence/mcp/lib/usage-aggregator.js",
         "sha256": "dba2b76a6cd93d51ae2096b903a61e2bd51cb5fc8db883723fe6b9ec2f305648",
         "bytes": 8559
@@ -1886,33 +2565,33 @@
       },
       {
         "path": "plugins/tech-persistence/skills/agent-loop/SKILL.md",
-        "sha256": "c8f39ad1165f51a456ef9f6c560360fa874dd185238a42d29f46c14beb45eaf0",
-        "bytes": 21990
+        "sha256": "b44ce4a5cb31b9ab503cfde82d0c53aba88dcd717da6cb2ab9513c53a5e5844e",
+        "bytes": 24884
       },
       {
         "path": "plugins/tech-persistence/skills/caveman-commit/SKILL.md",
-        "sha256": "20af021237c776c77e5f23eb661b160b83a69208d4c18c24b83ea1c4c24d9fae",
-        "bytes": 2575
+        "sha256": "6f77b2b0907c2631c63ec3db96b154fd92819c0bce67c1c155b00d127b0a0042",
+        "bytes": 2513
       },
       {
         "path": "plugins/tech-persistence/skills/caveman-compress/SKILL.md",
-        "sha256": "2e3ac41c8bf3e77901d1f6385f08ed905516431e7340a56ec8561366472ac94f",
-        "bytes": 4787
+        "sha256": "12eec90591f7b017d8e484235567b876a4f993f1a103ec583c880a0bec39168c",
+        "bytes": 4680
       },
       {
         "path": "plugins/tech-persistence/skills/caveman-help/SKILL.md",
-        "sha256": "7e20cbb9d313f7d867b1bfefaa2fdcd511ab102bc2dc85c58457cc097c66b84b",
-        "bytes": 2245
+        "sha256": "1dea0aad3a992b43cb4a73676b26c618068b9a57c37b3ffedb0c05a2119d029c",
+        "bytes": 2193
       },
       {
         "path": "plugins/tech-persistence/skills/caveman-review/SKILL.md",
-        "sha256": "c5471d667a6f373e793b5880ffd5788b4eb9e68643473adaf927f232debeed4b",
-        "bytes": 2823
+        "sha256": "e990a9c5596e80d8467ad7eba89fbf5708ce575b58587eb29814e3af3e096049",
+        "bytes": 2771
       },
       {
         "path": "plugins/tech-persistence/skills/caveman/SKILL.md",
-        "sha256": "3953971d03961f15f50fd8545dc6c3d5672dedd30ec1d708f1a108bbfa2f26d4",
-        "bytes": 4168
+        "sha256": "69bf19342ae94fa96ab0973c8f5ba65743ee08c366c8aa388ae166a9656c1ea4",
+        "bytes": 4097
       },
       {
         "path": "plugins/tech-persistence/skills/checkpoint/SKILL.md",
@@ -1921,13 +2600,13 @@
       },
       {
         "path": "plugins/tech-persistence/skills/compound/SKILL.md",
-        "sha256": "521df9e91d58b8eb01acdc1da83cce5af52ba88e39efb64e7b9304e92144c53c",
-        "bytes": 8705
+        "sha256": "bf4b31d21bd1e3e44d1f3d7a6373d4776257b8fc55ac5db58ee54481847f5195",
+        "bytes": 9097
       },
       {
         "path": "plugins/tech-persistence/skills/context-handoff/SKILL.md",
-        "sha256": "1722f7b802653759cc46c9735f47be54046c980925ec3803b5bf56a9a3557a84",
-        "bytes": 4090
+        "sha256": "ff4ca4b829572b87e5732b4dc5e83d485ac7fcfac0f8d0e0e634d119a1dbec5c",
+        "bytes": 4112
       },
       {
         "path": "plugins/tech-persistence/skills/continuous-learning/SKILL.md",
@@ -1966,8 +2645,8 @@
       },
       {
         "path": "plugins/tech-persistence/skills/plan/SKILL.md",
-        "sha256": "972874100050b9b7d361fce6edc394639e16da09f605c2ce361a7a0a555f13c8",
-        "bytes": 7621
+        "sha256": "fddbd9efc2eed6e4f578dfdbba0232bc3fb16eb455c4b6dcf6722e8844fc785a",
+        "bytes": 12046
       },
       {
         "path": "plugins/tech-persistence/skills/prototype-workflow/SKILL.md",
@@ -1986,8 +2665,8 @@
       },
       {
         "path": "plugins/tech-persistence/skills/review/SKILL.md",
-        "sha256": "d5e5d629625a76fd1672a4f075d7c42d95e09868fcbb3b184bfabed72f81e3f9",
-        "bytes": 26824
+        "sha256": "1ba5636febdb9f2a9669528d611156a269bb8dd1ca55ab5526ba21e685070232",
+        "bytes": 29086
       },
       {
         "path": "plugins/tech-persistence/skills/self-learning/SKILL.md",
@@ -2026,8 +2705,8 @@
       },
       {
         "path": "plugins/tech-persistence/skills/sprint/SKILL.md",
-        "sha256": "6f66387efcc33938afa735fa2eb95a6dca7d896d8ea265b60080f89a806f2f66",
-        "bytes": 31104
+        "sha256": "c0e26427abd0fda7d9be748dc6ee1e7108d33c6b0fe676d4203a3ae4db3c9b9a",
+        "bytes": 35648
       },
       {
         "path": "plugins/tech-persistence/skills/test-strategy/SKILL.md",
@@ -2041,18 +2720,18 @@
       },
       {
         "path": "plugins/tech-persistence/skills/think/SKILL.md",
-        "sha256": "1219a81a5e1fec503e3aeebac77d185a069e8002e0e6fb8ea8b6fe9f9c695523",
-        "bytes": 5531
+        "sha256": "08e9a0c6b16f75728548eb4ee143dfcbaae72e96b401628cccad181c4e6ced4b",
+        "bytes": 7776
       },
       {
         "path": "plugins/tech-persistence/skills/work/SKILL.md",
-        "sha256": "c60e6f64712893ab58aa92399b376f15490eef32d14400fee1540630d4f073ab",
-        "bytes": 13133
+        "sha256": "5787946009346d02c00f4c91bf3977f20f4a0ca6756f23509f353deaceb2bb89",
+        "bytes": 13472
       },
       {
         "path": "README.md",
-        "sha256": "2555bfe8b09be3fe423c84ec66f1d5b5d9a5ab19e9dc0a68fb76fc540649a877",
-        "bytes": 43725
+        "sha256": "8eae29a0f17a9bc6e2ff8dfa4b88ed2857234485c637658fb545b221ed383ce8",
+        "bytes": 60739
       }
     ]
   }

@@ -228,12 +228,47 @@ function testBashActivationRenameRejectsExistingTarget() {
   }
 }
 
+function resolveWindowsGitBash() {
+  if (process.platform !== 'win32') return 'bash';
+  const candidates = [];
+  if (process.env.CLAUDE_CODE_GIT_BASH_PATH) {
+    candidates.push(process.env.CLAUDE_CODE_GIT_BASH_PATH);
+  }
+  candidates.push(
+    'C:\\Apps\\Git\\bin\\bash.exe',
+    'C:\\Apps\\Git\\usr\\bin\\bash.exe',
+    'C:\\Program Files\\Git\\bin\\bash.exe',
+    'C:\\Program Files\\Git\\usr\\bin\\bash.exe',
+    'C:\\Program Files (x86)\\Git\\bin\\bash.exe',
+    'C:\\Program Files (x86)\\Git\\usr\\bin\\bash.exe'
+  );
+  try {
+    const whereGit = spawnSync('where.exe', ['git.exe'], { encoding: 'utf8', windowsHide: true });
+    if (whereGit.status === 0 && whereGit.stdout) {
+      for (const gitExe of whereGit.stdout.split(/\r?\n/).map((line) => line.trim()).filter(Boolean)) {
+        const gitRoot = path.resolve(path.dirname(gitExe), '..');
+        candidates.push(path.join(gitRoot, 'bin', 'bash.exe'));
+        candidates.push(path.join(gitRoot, 'usr', 'bin', 'bash.exe'));
+      }
+    }
+  } catch {}
+  for (const candidate of candidates) {
+    if (!candidate) continue;
+    const normalized = candidate.replace(/\//g, '\\');
+    if (/\\windows\\system32\\bash\.exe$/i.test(normalized)) continue;
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  return null;
+}
+
 function testBashOwnerPidIsLiveToNode() {
   const installer = read('install-codex.sh');
   const resolver = bashFunctionBody(installer, 'resolve_installer_owner_pid', 'build_plugin');
-  const bash = process.platform === 'win32' && fs.existsSync('C:\\Apps\\Git\\bin\\bash.exe')
-    ? 'C:\\Apps\\Git\\bin\\bash.exe'
-    : 'bash';
+  const bash = resolveWindowsGitBash();
+  if (!bash) {
+    process.stdout.write('    skip Git Bash not installed on Windows host\n');
+    return;
+  }
   const script = `${resolver}\nowner_pid="$(resolve_installer_owner_pid)" || exit $?\nprintf 'shell=%s owner=%s platform=%s\\n' "$$" "$owner_pid" "$(uname -s)"`;
   const result = spawnSync(bash, ['-c', script], {
     cwd: repoRoot,

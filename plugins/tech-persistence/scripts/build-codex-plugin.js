@@ -95,6 +95,7 @@ const DIAGNOSTIC_CODES = new Set([
   'SPAWN_FAILED',
   'CHILD_FAILED',
   'WRAPPER_FAILED',
+  'HANDOFF_PATH_BLOCKED',
 ]);
 
 function writeDiagnostic(code) {
@@ -156,6 +157,13 @@ function main() {
   });
   if (result.error) {
     reportFailure('SPAWN_FAILED', scriptName);
+    return;
+  }
+  if (!result.signal
+      && result.status === 2
+      && (scriptName === 'guard-handoff-path.js' || scriptName === 'guard-handoff-path-codex.js')) {
+    writeDiagnostic('HANDOFF_PATH_BLOCKED');
+    if (!IS_CODEX_PROJECTION) process.exitCode = 2;
     return;
   }
   if (result.signal || result.status !== 0) {

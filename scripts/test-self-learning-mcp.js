@@ -920,6 +920,67 @@ test('MCP closes canonical stage through two promoted result versions into publi
   });
 });
 
+test('tp_memory_save writes to the Memory v5 project root and round-trips through tp_memory_search across Gemini control authority', () => {
+  const home = baseDir();
+  const cwd = baseDir();
+  fs.mkdirSync(path.join(cwd, '.git'), { recursive: true });
+  const prevRuntime = process.env.TECH_PERSISTENCE_RUNTIME;
+  process.env.TECH_PERSISTENCE_RUNTIME = 'gemini';
+  try {
+  withAuthority({ home, cwd }, ({ projectId }) => {
+    const { adaptGeminiHookEvent } = require('./lib/behavior-events');
+    const noteBody = 'Antigravity and Gemini CLI share Memory v5 topic index';
+    const adapted = adaptGeminiHookEvent({
+      hook_event_name: 'PreInvocation',
+      conversationId: 'gemini-session-roundtrip',
+      invocationNum: 1,
+      prompt: `TP_SELF_LEARNING_CONTROL_V1:{"action":"remember","body":${JSON.stringify(noteBody)}}`,
+    }, {
+      project_id: projectId,
+      occurred_at: '2026-12-08T09:00:00.000Z',
+    });
+    const recorded = appendBehaviorEvent(resolveStoreDir(home, projectId), adapted);
+
+    const saved = callTool('tp_memory_save', {
+      body: noteBody,
+      topic: 'gemini-adapter-note',
+      user_confirmation_ref: recorded.event.event_id,
+    });
+    assert.ok(!saved.isError, saved.content[0].text);
+    const savedFile = findNamedFile(path.join(home, 'projects'), 'gemini-adapter-note.md');
+    assert.ok(savedFile, 'saved memory topic file must exist under Memory v5 project directory');
+    const memoryIndex = path.join(path.dirname(savedFile), 'MEMORY.md');
+    assert.ok(fs.existsSync(memoryIndex), 'MEMORY.md index must be rebuilt on tp_memory_save');
+
+    const searched = callTool('tp_memory_search', {
+      query: 'Antigravity Gemini Memory v5',
+    });
+    assert.ok(!searched.isError, searched.content[0].text);
+    assert.match(searched.content[0].text, /Antigravity and Gemini CLI share Memory v5 topic index/);
+
+    const evidence = [mcpEpisode(9, 1), mcpEpisode(9, 2)];
+    const proposed = resultJson(callTool('tp_learning_propose', {
+      input: {
+        kind: 'workflow',
+        statement: { text: 'Gemini MCP proposer attribution is explicit', fact_status: 'inference' },
+        target: {
+          key: 'workflow.gemini-mcp-attribution',
+          source_path: 'docs/gemini-mcp.md',
+          source_hash: stableHash({ target: 'workflow.gemini-mcp-attribution' }),
+        },
+        scope: { level: 'project', id: projectId },
+        evidence_refs: evidence,
+        counterexamples: [],
+      },
+    })).result;
+    assert.strictEqual(proposed.candidate.proposer.id, 'gemini-mcp');
+  });
+  } finally {
+    if (prevRuntime === undefined) delete process.env.TECH_PERSISTENCE_RUNTIME;
+    else process.env.TECH_PERSISTENCE_RUNTIME = prevRuntime;
+  }
+});
+
 console.log('');
 console.log(`Results: ${passed} passed, ${failed} failed`);
 if (failed > 0) process.exit(1);

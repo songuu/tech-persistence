@@ -24,7 +24,7 @@
     "taskHash": { "$ref": "#/$defs/hash" },
     "orchestrationOwner": {
       "type": "string",
-      "enum": ["tp", "codex-host", "claude-host"]
+      "enum": ["tp", "codex-host", "claude-host", "gemini-host"]
     },
     "intent": {
       "type": "string",
@@ -108,7 +108,7 @@
         "providerKey": { "type": "string", "minLength": 1 },
         "runtime": {
           "type": "string",
-          "enum": ["codex", "claude", "openai-compatible"]
+          "enum": ["codex", "claude", "gemini", "openai-compatible"]
         },
         "profileId": { "type": ["string", "null"], "minLength": 1 },
         "adapter": { "type": ["string", "null"], "minLength": 1 },

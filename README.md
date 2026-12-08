@@ -1,16 +1,16 @@
 # Tech Persistence
 
-> Persistent engineering memory for Claude Code and Codex.
-> Claude Code 和 Codex 的长期工程记忆层。
+> Persistent engineering memory for Claude Code, Codex, and Gemini (Google Antigravity + Gemini CLI).
+> Claude Code、Codex 与 Gemini（Google Antigravity + Gemini CLI）的长期工程记忆层。
 
 **Stop teaching your AI agent the same repo twice.**
 **别再一遍遍教 AI 认识同一个项目。**
 
 AI coding agent 很强，但它会忘。每次新 session 都可能需要重新解释项目架构、踩过的坑、review 规则、测试习惯和交接上下文。
 
-Tech Persistence turns every sprint into durable engineering memory. The next Claude Code or Codex session starts with what the last one learned.
+Tech Persistence turns every sprint into durable engineering memory. The next Claude Code, Codex, or Gemini session starts with what the last one learned.
 
-Tech Persistence 把每一次 sprint 沉淀成持久化工程记忆，让下一次 Claude Code / Codex session 带着上一次学到的东西开始。
+Tech Persistence 把每一次 sprint 沉淀成持久化工程记忆，让下一次 Claude Code / Codex / Gemini session 带着上一次学到的东西开始。
 
 Start with `/sprint`. Go deeper with `/think`, `/plan`, `/work`, `/review`, `/compound` when needed.
 
@@ -33,7 +33,7 @@ Start with `/sprint`. Go deeper with `/think`, `/plan`, `/work`, `/review`, `/co
 |------|------|
 | 长期项目记忆 | 架构约定、踩坑记录、review 规则和测试偏好不再每次重讲 |
 | Sprint 复利 | 每次实现、修 bug、review 都能沉淀为下一次可用的工程知识 |
-| 跨 Agent 连续性 | Claude Code 和 Codex 可以从同一套项目记忆开始工作 |
+| 跨 Agent 连续性 | Claude Code、Codex 与 Gemini（Antigravity / Gemini CLI）可以从同一套项目记忆开始工作 |
 | 可追溯知识层 | 记忆来自 session 信号、复盘文档和规则文件，能读、能审、能同步 |
 
 ---
@@ -191,21 +191,29 @@ flowchart LR
 ## 安装
 
 ### 环境要求
-Node.js >= 18 · Git · Claude Code CLI 或 Codex CLI
+Node.js >= 18 · Git · Claude Code CLI、Codex CLI、Google Antigravity 或 Gemini CLI
 
-### 统一安装（Windows 推荐）
+### 统一安装（Windows / macOS / Linux 推荐）
 
-默认覆盖 Codex 与 Claude Code plugin 两个现代安装面；legacy Claude Code 是显式 opt-in：
+默认覆盖 Codex 与 Claude Code plugin 以及 Gemini（Google Antigravity + Gemini CLI）三个现代安装面；legacy Claude Code 是显式 opt-in：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\install-all.ps1 -All
 powershell -ExecutionPolicy Bypass -File .\install-all.ps1 -All -Legacy  # 同时刷新 legacy Claude Code
 ```
 
+macOS / Linux:
+
+```bash
+bash install-all.sh --all
+bash install-all.sh --all --legacy
+```
+
 排查时可以只跳过某个安装面：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\install-all.ps1 -All -SkipPlugin
+powershell -ExecutionPolicy Bypass -File .\install-all.ps1 -All -SkipGemini
 powershell -ExecutionPolicy Bypass -File .\install-all.ps1 -All -DryRun
 ```
 
@@ -240,6 +248,35 @@ macOS/Linux:
 ```bash
 node scripts/preflight.js --codex
 bash install-codex.sh --all
+```
+
+### Gemini（Google Antigravity + Gemini CLI）
+
+Gemini 安装器通过 `scripts/gemini-plugin-projection.js` 从单一权威源事务化投影双形态资产（带整树 SHA-256 receipt 与原子回滚，不在仓库内重复提交第三套 `lib/*.js` 副本）：
+
+- **Google Antigravity 插件包**（`~/.gemini/config/plugins/tech-persistence/`）：生成 `plugin.json`、解析绝对路径的 `mcp_config.json`、根 `hooks.json`、`rules/AGENTS.md`（≤24KB）与 33 个带完整 `name` + `description` frontmatter 的按需技能。
+- **Gemini CLI 扩展包**（`~/.gemini/extensions/tech-persistence/`）：生成 `gemini-extension.json`、`GEMINI.md`、`hooks/hooks.json`、23 个 `commands/*.toml` 斜杠命令与 33 个按需技能。
+- **记忆与互读**：默认写入 `~/.gemini/homunculus`，并通过三端 `compatReadDirs` 自动互读 `~/.claude/homunculus` 与 `~/.codex/homunculus`（同样支持 `-SharedHomunculus` / `--shared-homunculus`）。
+
+Windows:
+```powershell
+node scripts\preflight.js --gemini
+powershell -ExecutionPolicy Bypass -File .\install-gemini.ps1 -All
+node scripts\validate-gemini-install.js --project
+```
+
+macOS/Linux:
+```bash
+node scripts/preflight.js --gemini
+bash install-gemini.sh --all
+node scripts/validate-gemini-install.js --project
+```
+
+也可单独管理或校验插件/扩展投影：
+```powershell
+node scripts\gemini-plugin-projection.js inspect --surface all
+node scripts\gemini-plugin-projection.js install --surface all
+node scripts\gemini-plugin-projection.js verify --surface all
 ```
 
 ### DeepSeek Harness 桌面应用：技能投影与调用
@@ -334,10 +371,10 @@ node scripts\deepseek-harness-skill-projection.js verify
 
 ### 架构感知项目规范
 
-Claude 与 Codex 的项目安装器会调用同一个 resolver，从真实依赖、源码入口、workspace 和部署资产中组合
+Claude、Codex 与 Gemini 的项目安装器会调用同一个 resolver，从真实依赖、源码入口、workspace 和部署资产中组合
 `base`、`frontend`、`backend`、`agent`、`data`、`infrastructure`、`library`、`monorepo`、
-`fullstack` 或 `unknown` profile。结果分别写入 `.claude/project-standards.json` 与
-`.codex/project-standards.json`；两端 rules、project-local skill 和 command compatibility asset 都由
+`fullstack` 或 `unknown` profile。结果分别写入 `.claude/project-standards.json`、
+`.codex/project-standards.json` 与 `.gemini/project-standards.json`（并在 `CLAUDE.md`、`AGENTS.md`、`GEMINI.md` 维护路由块）；三端 rules、project-local skill 和 command compatibility asset 都由
 `project-level/` 的单一 canonical catalog 生成并进行 SHA-256 校验。
 
 ```powershell
@@ -345,19 +382,19 @@ Claude 与 Codex 的项目安装器会调用同一个 resolver，从真实依赖
 node scripts\project-standards.js --detect-only --json
 
 # 查看 create/update/retire/conflict、入口和 LF 属性计划，不写文件
-node scripts\project-standards.js --dry-run --runtime both --json
+node scripts\project-standards.js --dry-run --runtime all --json
 
-# 首次自动检测并安装；既有 explicit 选择会在后续安装器更新中保持
-node scripts\project-standards.js --runtime both --profiles auto
+# 首次自动检测并安装三端（也可用 --runtime both 仅同步 Claude+Codex，或 --runtime gemini）
+node scripts\project-standards.js --runtime all --profiles auto
 
 # 架构不完整时显式覆盖；fullstack 会展开为 frontend + backend
-node scripts\project-standards.js --runtime both --profiles frontend,agent
+node scripts\project-standards.js --runtime all --profiles frontend,agent
 
 # 用户明确要求放弃 explicit 选择时，才恢复自动检测
-node scripts\project-standards.js --runtime both --profiles auto --refresh-auto
+node scripts\project-standards.js --runtime all --profiles auto --refresh-auto
 
-# 独立校验 manifest、hash、入口路由和双运行时 parity
-node scripts\project-standards.js --check --runtime both
+# 独立校验 manifest、hash、入口路由和多运行时 parity
+node scripts\project-standards.js --check --runtime all
 ```
 
 安装器只更新其上次写入且 hash 未漂移的文件；用户修改或同名自有文件会作为 conflict 保留并使安装失败。
@@ -461,9 +498,7 @@ UID/GID；orchestrator 会拒绝同 UID、可写/链接启动器、可替换的�
 authority-only capability launcher，并清除/拒绝敏感路径及 launcher 父链的扩展 ACL；安装末尾会以 authority
 身份真实降权探测 provider 对 secret、control root、workspace 与 launcher 的访问结果。
 项目 workdir 是 `authority:provider 0770` 的共享可写面；orchestrator/plugin/broker/env 必须从该 workdir
-之外的 authority-owned 路径加载，不能执行 provider 可修改的 harness 副本。
-项目 workdir 是 `authority:provider 0770` 的共享可写面；orchestrator/plugin/broker/env 必须从该 workdir
-之外的 authority-owned 路径加载，不能执行 provider 可修改的 harness 副本。
+之外的 authority-owned 路径加载，不能执行 provider 可修改的 harness 副本。此外，`/agent-loop` 现原生支持将任意阶段路由到 Gemini CLI（`--spec-provider gemini`、`--implementation-provider gemini`、`--review-provider gemini`、`--gemini-command <cmd>`，对应 `gemini-print` 与 `gemini-exec` 适配器及 `gemini` Goal Lease）。
 
 命令入口（参数与 CLI 对齐）：
 
@@ -565,9 +600,9 @@ bash install-codex.sh --obsidian # Codex vault
 
 ---
 
-## 命令速查（24 个）
+## 命令速查（23 个用户级 + 4 个项目级）
 
-表中保留 Claude Code 的 `/command` 写法。Codex 对六个核心阶段同时支持薄 `/think|plan|work|review|compound|sprint` 入口和同名 `$skill`；其他条目使用 `$skill`，例如 `$prototype`。
+表中保留 Claude Code / Gemini CLI 的 `/command` 写法。Codex 对六个核心阶段同时支持薄 `/think|plan|work|review|compound|sprint` 入口和同名 `$skill`；Antigravity 与 Codex 其余条目通过同名渐进披露 Skill 加载。
 
 ### 工作流（8 个）
 | 命令 | 角色 | 作用 |
@@ -608,20 +643,22 @@ bash install-codex.sh --obsidian # Codex vault
 | `/instinct-export` | 导出本能 |
 | `/instinct-import` | 导入本能 |
 
-### Skill 自迭代（5 个）
+### Skill 自迭代与受治理自学习（6 个）
 | 命令 | 作用 |
 |------|------|
+| `/self-learning` | 受治理自学习生命周期管理（propose / evaluate / approve / promote / inspect） |
 | `/skill <action> <name>` | **统一入口**：list / diagnose / eval / improve / publish / auto |
 | `/skill-diagnose` | alias → `/skill diagnose` |
 | `/skill-improve` | alias → `/skill improve` |
 | `/skill-eval` | alias → `/skill eval` |
 | `/skill-publish` | alias → `/skill publish` |
 
-### 项目级（3 个）
+### 项目级（4 个）
 | 命令 | 作用 |
 |------|------|
-| `/learn` (项目级) | 项目特有经验提取 |
-| `/debug-journal` | 项目调试日志 |
+| `/project-audit` | 只读审计项目规范 manifest、架构证据、受管资产 SHA-256 与多运行时 parity |
+| `/learn` (项目级) | 项目特有经验与受治理候选提取 |
+| `/debug-journal` | 项目调试日志与 EvidenceRef 记录 |
 | `/retrospective` | 项目回顾 + skill 诊断 |
 
 ---
@@ -675,6 +712,18 @@ Skill 优化:       /skill diagnose → /skill-improve → /skill-eval → /skil
 
 Codex 会加载插件 hooks，但非 managed 定义必须按精确 hash 显式信任后才执行。安装或升级插件后，在交互式 Codex 中运行 `/hooks`，检查并信任 Tech Persistence hook 定义；定义变化后需重新审核。`--dangerously-bypass-hook-trust` 只适合单次诊断，不会持久启用。
 
+### Gemini / Antigravity 双协议受治理 hooks
+
+`scripts/gemini-hook-adapter.js` 以单一入口同时处理 Google Antigravity（camelCase protojson、`injectSteps`、秒级超时）与 Gemini CLI（snake_case JSON、`BeforeAgent`/`BeforeTool`/`AfterTool`/`AfterAgent`/`SessionEnd`、毫秒级超时）：
+
+| Antigravity 事件 | Gemini CLI 事件 | 作用 |
+|------------------|-----------------|------|
+| `SessionStart` | `SessionStart` | 注入有界 `<active-sprint>` 指针与当前项目 `promoted` 受治理候选摘要 |
+| `PreInvocation` | `BeforeAgent` | 验签 `TP_SELF_LEARNING_CONTROL_V1:` 控制信封，并执行有界（≤1800ms）三端 Memory v5 按需召回 |
+| `PreToolUse` | `BeforeTool` | 拦截 `docs/plans/*-handoff-*.md` 顶层写入（Antigravity 返回 `permissionDecision: deny`，Gemini CLI 返回退出码 `2`） |
+| `PostToolUse` | `AfterTool` | 记录脱敏工具行为事件至受治理自学习账本 |
+| `Stop` | `AfterAgent` / `SessionEnd` | 关闭受管 Episode，并将 Gemini / Antigravity 会话日志写入 `runtime-transcript-outbox/v3`（`gemini-jsonl-v1`） |
+
 需要把用户 prompt 解释为显式 feedback/correction/approval 时，必须从 prompt 首字节开始使用固定前缀，后接逐字 canonical JSON（整条 UTF-8 不超过 4096 bytes；无空白、换行、额外 key 或重复 key）：
 
 ```text
@@ -718,17 +767,22 @@ PostgreSQL 保存的是脱敏后的事件 JSONB，不是 JSONL 原文件：syste
 
 ---
 
-## Memory MCP（5 工具）
+## Memory & Self-Learning MCP（10 工具）
 
-Plugin 安装后自动注册 `tech-persistence-memory` MCP server，暴露：
+Plugin / Extension 安装后自动注册 `tech-persistence-memory` MCP server，暴露 5 个记忆检索/持久化工具与 5 个受治理自学习工具：
 
 | Tool | 作用 |
 |------|------|
-| `tp_memory_search` | 按 query / files / sprint tags 召回 Memory v5 / sessions / instincts |
+| `tp_memory_search` | 按 query / files / sprint tags 召回三端（Claude / Codex / Gemini）Memory v5 / sessions / instincts |
 | `tp_memory_recent` | 列出当前项目最近的 session 摘要 |
-| `tp_memory_save` | 仅凭同项目、未撤销的 canonical `remember` control，逐字写一条 durable note |
+| `tp_memory_save` | 仅凭同项目、未撤销的 canonical `remember` control，逐字写一条 durable note 并刷新 `MEMORY.md` 索引 |
 | `tp_memory_file_history` | 查某文件路径或 basename 在 memory 中的引用记录 |
 | `tp_memory_project_profile` | 当前项目 memory 概览（按 topic 计数 / top confidence / 最新日期） |
+| `tp_learning_record` | 记录受治理行为事件或观察证据（禁止伪造宿主 `user_control` 权威） |
+| `tp_learning_close` | 关闭当前受管自学习 Episode |
+| `tp_learning_propose` | 基于可核验 `EvidenceRef` 提议项目级或全局 `LearningCandidate` |
+| `tp_learning_inspect` | 只读查询候选、Episode、评估记录或校验存储完整性（`verify-store`） |
+| `tp_learning_govern` | 执行受限阶段化治理动作（如 `artifact-stage`、`result-record`、`publish-guard`；`approve`/`promote` 仅限本地管理员 CLI） |
 
 Agent 可主动调用，无需被动等待 SessionStart 注入。手动调试：
 ```bash
@@ -887,8 +941,18 @@ Codex 调用方式：
 
 your-project/                           ← Codex 项目级 (提交 Git)
 ├── AGENTS.md
-├── .codex/{commands/, rules/, plans/, skills/}
+├── .codex/{commands/, rules/, plans/, skills/, project-standards.json}
 └── docs/solutions/
+
+~/.gemini/                              ← Gemini 用户级 (Antigravity + Gemini CLI)
+├── GEMINI.md                           ← 核心偏好 + 路由规则
+├── config/plugins/tech-persistence/    ← Antigravity 原生插件包 (plugin.json + mcp_config.json + hooks.json + 33 skills)
+├── extensions/tech-persistence/        ← Gemini CLI 扩展包 (gemini-extension.json + 23 commands/*.toml + hooks + 33 skills)
+└── homunculus/                         ← Gemini 知识存储 (与 Claude/Codex 双向互读)
+
+your-project/                           ← Gemini 项目级 (提交 Git)
+├── GEMINI.md
+└── .gemini/{commands/, rules/, plans/, skills/, project-standards.json}
 ```
 
 ---
