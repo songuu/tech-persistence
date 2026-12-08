@@ -49,6 +49,7 @@ function isManagedOrchestratorPath(file) {
 const GRANDFATHER_BEFORE = '2026-05-12';
 const PLAN_PATH_RE = /^docs\/plans\/(\d{4}-\d{2}-\d{2})-.+\.md$/;
 const TOP_LEVEL_HANDOFF_PATH_RE = /^docs\/plans\/(?:session-[^/]+-handoff|[^/]+-handoff-\d+(?:-compact)?)\.md$/;
+const PS1_PATH_RE = /\.ps1$/i;
 
 function resolveRepoRoot(cwd = process.cwd()) {
   try {
@@ -651,6 +652,94 @@ function checkKnowledgeDrift(stagedFiles, repoRoot) {
   return { blocks, warns };
 }
 
+function inspectPs1Bom(bytes) {
+  const buffer = Buffer.isBuffer(bytes) ? bytes : Buffer.from(bytes, 'utf8');
+  const hasUtf8Bom = buffer.length >= 3
+    && buffer[0] === 0xef
+    && buffer[1] === 0xbb
+    && buffer[2] === 0xbf;
+  if (hasUtf8Bom) {
+    return { ok: true, hasUtf8Bom: true, firstLine: null, nonAsciiLineCount: 0, preview: '' };
+  }
+
+  let hasNonAsciiByte = false;
+  for (let i = 0; i < buffer.length; i += 1) {
+    if (buffer[i] >= 0x80) {
+      hasNonAsciiByte = true;
+      break;
+    }
+  }
+  if (!hasNonAsciiByte) {
+    return { ok: true, hasUtf8Bom: false, firstLine: null, nonAsciiLineCount: 0, preview: '' };
+  }
+
+  const lines = buffer.toString('utf8').split(/\r?\n/);
+  let firstLine = 1;
+  let preview = '';
+  let nonAsciiLineCount = 0;
+  for (let i = 0; i < lines.length; i += 1) {
+    if (/[^\x00-\x7f]/.test(lines[i])) {
+      if (nonAsciiLineCount === 0) {
+        firstLine = i + 1;
+        const trimmed = lines[i].trim();
+        preview = trimmed.length > 80 ? `${trimmed.slice(0, 77)}...` : trimmed;
+      }
+      nonAsciiLineCount += 1;
+    }
+  }
+  return { ok: false, hasUtf8Bom: false, firstLine, nonAsciiLineCount, preview };
+}
+
+function checkPs1Bom(stagedFiles, repoRoot) {
+  // Windows PowerShell 5.1 decodes BOM-less .ps1 files using the system ANSI
+  // code page (e.g. CP936/GBK on Chinese Windows), causing UTF-8 non-ASCII
+  // bytes to trigger tokenizer cascade failures. Inspect the staged index blob
+  // so worktree-only fixes cannot slip a BOM-less blob into a commit.
+  const ps1Files = stagedFiles.filter((file) => PS1_PATH_RE.test(file)).sort();
+  if (ps1Files.length === 0) return [];
+
+  const indexEntries = readIndexEntries(repoRoot, ps1Files);
+  const grouped = groupIndexEntries(indexEntries);
+  const blobCache = new Map();
+  const failures = [];
+
+  for (const file of ps1Files) {
+    const entries = grouped.get(file) || [];
+    if (entries.length !== 1 || entries[0].stage !== 0) continue;
+    if (!REGULAR_INDEX_MODES.has(entries[0].mode)) continue;
+    const blob = readIndexBlob(repoRoot, entries[0], blobCache);
+    const result = inspectPs1Bom(blob);
+    if (!result.ok) {
+      failures.push({ file, ...result });
+    }
+  }
+
+  return failures;
+}
+
+function formatPs1BomError(failures) {
+  const lines = [
+    '',
+    '✗ PowerShell UTF-8 BOM 检查失败: 含非 ASCII 字符的 .ps1 文件缺少 UTF-8 BOM (EF BB BF)',
+    '  Windows PowerShell 5.1 在非 UTF-8 区域（如中文 Windows CP936/GBK）下会按 ANSI 解码无 BOM 的 .ps1，导致语法解析失败。',
+    '',
+  ];
+  for (const f of failures) {
+    lines.push(`  ${f.file}:${f.firstLine} (${f.nonAsciiLineCount} line(s) with non-ASCII chars)`);
+    if (f.preview) {
+      lines.push(`    × ${f.preview}`);
+    }
+  }
+  const exampleFile = failures[0] ? failures[0].file : '<file.ps1>';
+  lines.push('');
+  lines.push('  修复（任选其一）:');
+  lines.push(`    A. 为文件添加 UTF-8 BOM: node -e "const fs=require('fs'),f='${exampleFile}';const b=fs.readFileSync(f);if(!(b[0]===0xef&&b[1]===0xbb&&b[2]===0xbf))fs.writeFileSync(f,Buffer.concat([Buffer.from([0xef,0xbb,0xbf]),b]))"`);
+  lines.push('    B. 或移除非 ASCII 字符，使该 .ps1 保持纯 ASCII');
+  lines.push('    然后 git add 受影响的 .ps1 文件后重新 commit');
+  lines.push('');
+  return lines.join('\n');
+}
+
 function formatPlanCompletionError(failures) {
   const lines = [
     '',
@@ -837,6 +926,7 @@ function main() {
   const completionFailures = checkPlanCompletion(stagedFiles, repoRoot);
   const solutionIndexFailures = checkSolutionIndexSync(stagedFiles, repoRoot);
   const driftResult = checkKnowledgeDrift(stagedFiles, repoRoot);
+  const ps1BomFailures = checkPs1Bom(stagedFiles, repoRoot);
 
   // warn 不阻塞 commit，但总是显示（即使其余检查全 pass）
   if (driftResult.warns.length > 0) {
@@ -850,6 +940,7 @@ function main() {
     && completionFailures.length === 0
     && solutionIndexFailures.length === 0
     && driftResult.blocks.length === 0
+    && ps1BomFailures.length === 0
   ) {
     process.exit(0);
   }
@@ -860,6 +951,7 @@ function main() {
   if (completionFailures.length > 0) process.stderr.write(formatPlanCompletionError(completionFailures));
   if (solutionIndexFailures.length > 0) process.stderr.write(formatSolutionIndexError(solutionIndexFailures));
   if (driftResult.blocks.length > 0) process.stderr.write(formatKnowledgeDriftBlockError(driftResult.blocks));
+  if (ps1BomFailures.length > 0) process.stderr.write(formatPs1BomError(ps1BomFailures));
 
   process.exit(1);
 }
@@ -891,8 +983,11 @@ module.exports = {
   checkPlanCompletion,
   checkSolutionIndexSync,
   checkKnowledgeDrift,
+  inspectPs1Bom,
+  checkPs1Bom,
   formatKnowledgeDriftBlockError,
   formatKnowledgeDriftWarn,
+  formatPs1BomError,
   parseFrontmatter,
   deriveRepairCommand,
   formatPropagateError,
@@ -903,5 +998,6 @@ module.exports = {
   GRANDFATHER_BEFORE,
   PLAN_PATH_RE,
   TOP_LEVEL_HANDOFF_PATH_RE,
+  PS1_PATH_RE,
   isManagedOrchestratorPath,
 };
