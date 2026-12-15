@@ -569,6 +569,17 @@ Claude legacy SessionStart hook 会注入 caveman 规则；如需关闭 Claude �
 
 `--auto` 与 `--caveman` 正交，可组合：`/sprint --auto --caveman <需求>`。
 
+### `REVIEW.md` 三端兼容与 `/eval-builder` 协作（可选）
+
+- 仓库根目录（或受支持子目录）可选放置 `REVIEW.md`（参考模板 `project-level/REVIEW.md.template`），仅存放**代码审查口径**（严重度校准、Nit 上限、忽略路径、必查清单）；通用开发上下文与架构规范仍留存 `CLAUDE.md` / `AGENTS.md` / `GEMINI.md` 与 `.{claude,codex,gemini}/rules/`，避免双份复制。
+- Claude Code、Codex 与 Gemini/Antigravity 三端 `/review` 在仓库存在 `REVIEW.md` 时均只读参考；具备 Claude 订阅的团队可在有 PR 历史的业务仓按需使用 Claude Code `/eval-builder` 迭代调优 `REVIEW.md`，调优结果自动惠及三端。
+- 按需静态校验平台硬限制（总字节 ≤150KB、`@include` ≤8 且仅根同级或 `.claude/skills/<folder>/SKILL.md`、单 skill ≤30KB、非外链链接 ≤64、防 symlink 逃逸）：
+
+```bash
+node scripts/review-md-check.js            # 缺 REVIEW.md 默认 exit 0 (status=absent)
+node scripts/review-md-check.js --require  # 强制要求存在并通过硬限制校验
+```
+
 ### 目标驱动循环（--goal）
 
 `/sprint --goal "<目标>"` 把目标提升为一等被追踪对象（写入 sprint 文档 frontmatter，注入每个 Phase 作为 north-star），允许 think→plan→work→review→compound 循环重入直到目标达成或触发终止：

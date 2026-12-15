@@ -1049,11 +1049,11 @@ test('versioned Claude surface baseline matches the real frozen repository surfa
   const verification = verifyClaudeSurfaceBaseline(repoRoot, baselinePath);
   assert.strictEqual(verification.equal, true);
   assert.deepStrictEqual(verification.mismatches, []);
-  assert.strictEqual(verification.candidate.fileCount, 140);
-  assert.strictEqual(verification.candidate.totalBytes, 1362936);
+  assert.strictEqual(verification.candidate.fileCount, 141);
+  assert.strictEqual(verification.candidate.totalBytes, 1382831);
   assert.strictEqual(
     verification.candidate.surfaceHash,
-    'f73599d8f9c35dd5845a5c26b88c1cc757a2d18a5e3ffbbb4cdc732239660775'
+    'fde51dcefb41f4240dd8c7f317e9f290c6ebde84f9d3208f2de4288ff6e969a9'
   );
   assert.deepStrictEqual(verification.candidate.warnings, []);
 

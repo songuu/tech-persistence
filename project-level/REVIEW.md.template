@@ -1,0 +1,36 @@
+# Review Instructions
+
+<!--
+  Tech Persistence opt-in REVIEW.md template.
+  职责分工（避免与 CLAUDE.md / AGENTS.md / GEMINI.md / .claude/rules/ 重复）：
+  - CLAUDE.md / AGENTS.md / GEMINI.md 与 rules/ 存放项目开发上下文与架构规范。
+  - REVIEW.md 仅存放「代码审查口径」：严重度校准、Nit 上限、跳过路径与高频必查项。
+  - 所有三端运行时（Claude Code / Codex / Gemini & Antigravity）在执行 /review 时均可只读参考本文件；
+    具备 Claude 订阅的团队也可配合 `/eval-builder` 在历史 PR 上迭代调优本文件。
+
+  平台硬限制（可用 `node scripts/review-md-check.js` 校验）：
+  - 根 REVIEW.md + 所有 `@include` 合计 <= 150,000 bytes
+  - 最多 8 个 `@include` 文件，且仅支持根同级文件（如 `@review-security.md`）
+    或 `@.claude/skills/<folder>/SKILL.md`（单 skill <= 30,000 bytes，目录名无空格）
+  - 不要写 `@.claude/rules/...`（子目录规则文件不会被 Claude Code Review 解析）
+  - 非外链 Markdown 链接总数 <= 64（超限会导致整份 REVIEW.md 被静默跳过）
+  - 避免写易漂移的 `path/file.ext:123` 行号引用
+-->
+
+## Severity Calibration
+
+- **Important / P0**: 破坏既有行为、引入安全漏洞（注入/越权/密钥泄露）、破坏数据一致性或阻断回滚的问题；高风险改动或 Bug 修复缺失回归测试。
+- **Pre-existing / P1**: 变更路径周边已存在但未顺手放大的真实缺陷，或明确影响可维护性/稳定性的边界遗漏。
+- **Nit / P2**: 命名、局部风格、小幅重构建议。单次审查最多报告 5 条 Nit。
+
+## Do Not Report
+
+- 已由 CI / linter / formatter / typecheck 强制拦截的纯格式或静态类型问题
+- 生成产物、锁文件与第三方依赖目录（如 `dist/`、`*.lock`、`node_modules/`、`vendor/`）
+- 测试夹具中为验证负样本而刻意构造的违规示例
+
+## Always Check
+
+- 新增或修改的外部输入边界、鉴权路径与持久化写入均有明确校验与失败闭合（fail-closed）处理
+- 涉及状态机、跨文件契约或持久化格式变更时，同步覆盖负样本与回归测试
+- 文档中对代码现状的强断言（“已修复 / 已强制 / 已同步”）须有代码或命令证据支撑，避免文档与代码漂移

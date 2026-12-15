@@ -19,6 +19,12 @@ description: "多角度代码审查：安全/性能/架构/质量/测试覆盖(�
 
 `acceptance_protocol=v1` 本身不选择 Harness。只有当前计划已存在由显式 `bind-acceptance` 生成的 `<plan>.acceptance.json` 时，Review 才要求 Harness 按冻结 Contract 生成 authority-owned Receipt；未绑定时由当前宿主完成 Review，不得启动 Harness、要求外发授权或等待外部 Receipt。
 
+## `REVIEW.md` 只读兼容与 `/code-review` 边界
+
+- 若仓库根目录（或本次变更涉及的非测试/非第三方子目录）存在 `REVIEW.md`，审查时将其作为**只读审查口径**一并参考（严重度校准、Nit 上限、跳过路径、必查项）。一般开发上下文与架构规范仍留存 `CLAUDE.md` 与 `.claude/rules/`，不要双份复制。
+- 在 Claude Code 中，内置 `/code-review`（别名 `/review`）偏轻量 diff/PR 缺陷检查，并可由具备 Claude 订阅的用户在业务仓配合 `/eval-builder` 迭代调优 `REVIEW.md`；Tech Persistence 的 `/tech-persistence:review` 负责 L0-L4 风险派遣、Gap Detection、Doc↔Code 一致性 Walkthrough 与 Sprint Acceptance 核验。
+- 修改仓库 `REVIEW.md` 后，可按需运行 `node scripts/review-md-check.js` 校验字节数（≤150KB）、`@include`（≤8 且仅根同级或 `.claude/skills/<folder>/SKILL.md`）与内部链接数（≤64）等平台硬限制。
+
 ## Spawn 协议（Claude Code 真并行）
 
 **目的**：用 Claude Code Agent tool 真 spawn N 个独立 reviewer 子进程并行审查，达成 3 个核心目标 —— 分工明确（每 reviewer 单一视角）+ 减少总时间（5×T → 1×T）+ 提高效率（独立 context + 模型分层）。
