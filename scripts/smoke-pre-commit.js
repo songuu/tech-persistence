@@ -1082,6 +1082,63 @@ function scenarioDriftKnowledgeFailOpen() {
   );
 }
 
+function scenarioPs1NonAsciiWithoutBomBlocked() {
+  const dir = makeRepo('s17a');
+  clearRequireCache(dir);
+
+  writeFile(dir, 'scripts/example.ps1', '<#\n.SYNOPSIS\n自进化工程系统\n#>\nWrite-Host "ok"\n');
+  gitAdd(dir, 'scripts/example.ps1');
+
+  const res = runCheck(dir);
+  assert(res.code === 1, `expected exit 1, got ${res.code}. stderr=${res.stderr}`);
+  assert(/PowerShell UTF-8 BOM 检查失败/.test(res.stderr), `stderr missing BOM header: ${res.stderr}`);
+  assert(/scripts\/example\.ps1:3/.test(res.stderr), `stderr missing file:line: ${res.stderr}`);
+}
+
+function scenarioPs1NonAsciiWithBomAllowed() {
+  const dir = makeRepo('s17b');
+  clearRequireCache(dir);
+
+  const content = Buffer.concat([
+    Buffer.from([0xef, 0xbb, 0xbf]),
+    Buffer.from('<#\n自进化工程系统\n#>\nWrite-Host "ok"\n', 'utf8'),
+  ]);
+  writeFile(dir, 'scripts/example.ps1', content);
+  gitAdd(dir, 'scripts/example.ps1');
+
+  const res = runCheck(dir);
+  assert(res.code === 0, `expected exit 0, got ${res.code}. stderr=${res.stderr}`);
+  assert(!/hook 内部异常已忽略|fail-open 放行/.test(res.stderr), `unexpected fail-open: ${res.stderr}`);
+}
+
+function scenarioPs1AsciiOnlyWithoutBomAllowed() {
+  const dir = makeRepo('s17c');
+  clearRequireCache(dir);
+
+  writeFile(dir, 'scripts/example.ps1', 'Write-Host "ASCII only"\n');
+  gitAdd(dir, 'scripts/example.ps1');
+
+  const res = runCheck(dir);
+  assert(res.code === 0, `expected exit 0, got ${res.code}. stderr=${res.stderr}`);
+  assert(!/hook 内部异常已忽略|fail-open 放行/.test(res.stderr), `unexpected fail-open: ${res.stderr}`);
+}
+
+function scenarioPs1WorktreeOnlyBomFixStillBlocked() {
+  const dir = makeRepo('s17d');
+  clearRequireCache(dir);
+
+  const body = Buffer.from('<#\n中文说明\n#>\nWrite-Host "ok"\n', 'utf8');
+  writeFile(dir, 'scripts/example.ps1', body);
+  gitAdd(dir, 'scripts/example.ps1');
+
+  // Fix only in working tree without re-staging; staged blob is still BOM-less.
+  writeFile(dir, 'scripts/example.ps1', Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), body]));
+
+  const res = runCheck(dir);
+  assert(res.code === 1, `expected exit 1 for stale BOM-less index blob, got ${res.code}. stderr=${res.stderr}`);
+  assert(/scripts\/example\.ps1:2/.test(res.stderr), `stderr missing file:line: ${res.stderr}`);
+}
+
 // ─────────────────────────────────────────────────────────────
 // Main
 // ─────────────────────────────────────────────────────────────
@@ -1125,6 +1182,10 @@ function main() {
   runScenario('S16c: knowledge drift — 裸名无匹配 → exit 0 warn (不阻塞)', scenarioDriftKnowledgeWarn);
   runScenario('S16d: knowledge drift — ... 简写 + 运行时前缀 → exit 0 skip', scenarioDriftKnowledgeSkip);
   runScenario('S16e: knowledge drift — lib 缺失 → exit 0 fail-open', scenarioDriftKnowledgeFailOpen);
+  runScenario('S17a: .ps1 with non-ASCII without UTF-8 BOM → exit 1', scenarioPs1NonAsciiWithoutBomBlocked);
+  runScenario('S17b: .ps1 with non-ASCII and UTF-8 BOM → exit 0', scenarioPs1NonAsciiWithBomAllowed);
+  runScenario('S17c: .ps1 pure ASCII without BOM → exit 0', scenarioPs1AsciiOnlyWithoutBomAllowed);
+  runScenario('S17d: .ps1 BOM added only in worktree (index still BOM-less) → exit 1', scenarioPs1WorktreeOnlyBomFixStillBlocked);
 
   process.stdout.write(`\nresult: ${passed} passed, ${failed} failed\n`);
 
