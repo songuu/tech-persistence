@@ -24,6 +24,7 @@ description: "多角度代码审查：安全/性能/架构/质量/测试覆盖(�
 - 若仓库根目录（或本次变更涉及的非测试/非第三方子目录）存在 `REVIEW.md`，审查时将其作为**只读审查口径**一并参考（严重度校准、Nit 上限、跳过路径、必查项）。一般开发上下文与架构规范仍留存 `CLAUDE.md` 与 `.claude/rules/`，不要双份复制。
 - 在 Claude Code 中，内置 `/code-review`（别名 `/review`）偏轻量 diff/PR 缺陷检查，并可由具备 Claude 订阅的用户在业务仓配合 `/eval-builder` 迭代调优 `REVIEW.md`；Tech Persistence 的 `/tech-persistence:review` 负责 L0-L4 风险派遣、Gap Detection、Doc↔Code 一致性 Walkthrough 与 Sprint Acceptance 核验。
 - 修改仓库 `REVIEW.md` 后，可按需运行 `node scripts/review-md-check.js` 校验字节数（≤150KB）、`@include`（≤8 且仅根同级或 `.claude/skills/<folder>/SKILL.md`）与内部链接数（≤64）等平台硬限制。
+- 若仓库根或 `docs/` 存在 `PRINCIPLES.md` / `GOALS.md`，核对计划引用的 `P<n>` / `G<n>` 真实存在且确实改变了选择（装饰性引用按 Nit 级报告）；触及 guardrail 的改动需有前后读数，否则列入验证限制。Review 不改写这两份文件。
 
 ## Spawn 协议（Claude Code 真并行）
 

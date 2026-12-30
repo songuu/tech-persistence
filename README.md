@@ -580,6 +580,12 @@ node scripts/review-md-check.js            # 缺 REVIEW.md 默认 exit 0 (status
 node scripts/review-md-check.js --require  # 强制要求存在并通过硬限制校验
 ```
 
+### `PRINCIPLES.md` / `GOALS.md` 决策依据（可选）
+
+- 仓库根或 `docs/` 可选放置 `PRINCIPLES.md`（决策规则，`P<n>`，顺序即优先级）与 `GOALS.md`（跨 Sprint 成功度量，`G<n>`，每项含 Metric / Baseline / Target / Guardrail / Method），模板见 `project-level/PRINCIPLES.md.template`、`project-level/GOALS.md.template`。
+- 三端 `/think` 为成功标准标注服务的 `G<n>`；`/plan` 在关键取舍写明起决定作用的 `P<n>`，`AC-*` 可标 `serves: G<n>`；`/review` 核对引用真实存在且不是装饰，触及 guardrail 的改动需有前后读数。文件不存在时三者静默跳过。
+- 两份文件编码人的判断：agent 只能提议修改，须经用户批准。本仓库自身的版本见 `docs/PRINCIPLES.md`、`docs/GOALS.md`。
+
 ### 目标驱动循环（--goal）
 
 `/sprint --goal "<目标>"` 把目标提升为一等被追踪对象（写入 sprint 文档 frontmatter，注入每个 Phase 作为 north-star），允许 think→plan→work→review→compound 循环重入直到目标达成或触发终止：

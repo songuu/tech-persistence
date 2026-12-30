@@ -1,0 +1,27 @@
+# Design Principles
+
+<!--
+  Tech Persistence opt-in PRINCIPLES.md template（复制到仓库根或 docs/ 下，去掉 .template 后缀）。
+  职责分工（避免与 CLAUDE.md / AGENTS.md / GEMINI.md / REVIEW.md / rules/ 重复）：
+  - PRINCIPLES.md 只存放「决策规则」：两个合理选项冲突时选哪一个、为什么。
+  - 流程规则（如「先写测试」）属于 CLAUDE.md / AGENTS.md / GEMINI.md；审查口径属于 REVIEW.md。
+  - 三端运行时（Claude Code / Codex / Gemini & Antigravity）的 /think、/plan、/review 在文件存在时只读引用；
+    文件不存在时静默跳过，不强制创建。
+
+  约定：
+  - 5–9 条为宜；顺序即优先级，冲突时取编号靠前者并在计划中标出。
+  - 标题固定为 `## P<n> — Name`；ID 永不复用，退役时保留标题并标注 retired。
+  - 每条必须写出它会否决的一个合理提案；否决不了任何东西的原则应删除或改写。
+  - Agent 只能提议修改（附证据），须经人工批准后才能合入。
+-->
+
+## P1 — <Name>
+
+**Rule:** When <X> conflicts with <Y>, choose <X>, because <Z>.
+**Tradeoff:** <X> vs <Y>.
+**Rejects:** <一个本条会否决的合理提案>
+**Source:** <ADR / issue / 讨论链接>
+
+## Changelog
+
+- YYYY-MM-DD：<改了什么>，<促成修改的证据>

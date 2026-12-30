@@ -1,0 +1,47 @@
+# Project Goals
+
+<!--
+  Tech Persistence opt-in GOALS.md template（复制到仓库根或 docs/ 下，去掉 .template 后缀）。
+  职责分工：
+  - GOALS.md 只存放跨 Sprint 的「成功度量」；单个 Sprint 的成功标准仍写在计划的 acceptance-contract / AC-* 中，
+    并可用 `serves: G<n>` 指向本文件，不复制目标措辞。
+  - 三端运行时（Claude Code / Codex / Gemini & Antigravity）的 /think、/plan、/review 在文件存在时只读引用；
+    文件不存在时静默跳过，不强制创建。
+
+  约定：
+  - 项目目标 3–5 个；标题固定为 `### G<n> — Name`，ID 永不复用；顺序即优先级。
+  - 每个目标必须有 Metric / Baseline / Target / Guardrail / Method 五项；
+    `none`、`N/A`、`TBD`、`...` 视为缺失。Baseline 尚未实测时写「未测」并给出测量方法，不填想象值。
+  - Guardrail 是追逐 Target 时不能变差的指标，用来防止指标被刷。
+  - 子系统目标必须写 `Serves: G<n>`，追溯到某个项目目标。
+  - 项目级目标的修改须经人工批准；已达成的目标移入「Met」并保留日期和最终读数，不静默删除。
+-->
+
+## Project Goals
+
+### G1 — <Name>
+
+**Metric:** <可由 agent 自行检查的指标>
+**Baseline:** <数值>（<测量日期>）
+**Target:** <数值>，<截止日期或里程碑；无期限的标为 standard>
+**Guardrail:** <追逐 Target 时不能变差的指标及当前读数>
+**Method:** `<精确命令 / 查询 / dashboard>`
+
+## Subsystem Goals
+
+### <Subsystem>
+
+- **Serves:** G1
+- **Metric:** ...
+- **Baseline:** ...
+- **Target:** ...
+- **Guardrail:** ...
+- **Method:** `...`
+
+## Met
+
+<!-- - G<n> — Name：YYYY-MM-DD 达成，最终读数 ... -->
+
+## Changelog
+
+- YYYY-MM-DD：<改了什么>，<促成修改的证据>

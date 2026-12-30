@@ -11,7 +11,7 @@ description: Codex-native findings-first review with evidence, risk-based testin
 
 ## Review loop
 
-1. 读取完成定义、基线、`git status` 与完整 diff，识别用户既有修改；若仓库根或变更子目录存在 `REVIEW.md`，只读合并其严重度校准、跳过路径与必查规则（不与项目指令文档重复）。
+1. 读取完成定义、基线、`git status` 与完整 diff，识别用户既有修改；若仓库根或变更子目录存在 `REVIEW.md`，只读合并其严重度校准、跳过路径与必查规则（不与项目指令文档重复）。存在 `PRINCIPLES.md` / `GOALS.md` 时，核对计划引用的 `P<n>` / `G<n>` 真实存在且确实改变了选择（装饰性引用按 Nit 级报告），触及 guardrail 的改动需有前后读数，否则列入验证限制；Review 不改写这两份文件。
 2. 按 correctness、security、data integrity、tests、maintainability 检查真实执行路径和边界。
 3. 运行与风险匹配的定向测试；把代码失败与环境/工具失败分开。
 4. findings 按严重度排序，给出文件、紧凑行号、触发条件、影响和修复方向。

@@ -31,7 +31,7 @@ Artifact 路由与人工 gate 分开：只有开放产品决策、不可逆影�
 保持紧凑：
 
 1. **要做 / 不做**
-2. **可观察的成功标准**（通常 3–5 条；L3/L4 使用 `WHEN ... THE SYSTEM SHALL ...`）
+2. **可观察的成功标准**（通常 3–5 条；L3/L4 使用 `WHEN ... THE SYSTEM SHALL ...`）；仓库根或 `docs/` 存在 `GOALS.md` 时，标注所服务的 `G<n>`（不服务任何目标就如实写明），不存在时跳过、不为此创建
 3. **风险、假设与待确认项**
 4. **路由与下一步**：信息充分后，route 必须原样使用 `probe-like`、`bounded-like`、`architectural-like` 之一；给出理由及答案、Work 或 Plan 下一步。待澄清时只列关键问题，不提前锁定 route 或工件深度。
 

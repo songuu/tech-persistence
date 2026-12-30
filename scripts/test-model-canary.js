@@ -1050,10 +1050,10 @@ test('versioned Claude surface baseline matches the real frozen repository surfa
   assert.strictEqual(verification.equal, true);
   assert.deepStrictEqual(verification.mismatches, []);
   assert.strictEqual(verification.candidate.fileCount, 141);
-  assert.strictEqual(verification.candidate.totalBytes, 1382831);
+  assert.strictEqual(verification.candidate.totalBytes, 1384705);
   assert.strictEqual(
     verification.candidate.surfaceHash,
-    'fde51dcefb41f4240dd8c7f317e9f290c6ebde84f9d3208f2de4288ff6e969a9'
+    '44a7ecfad1f44f7e63f6d03ad9529b290cd4b86072d4ab830225a623f4121631'
   );
   assert.deepStrictEqual(verification.candidate.warnings, []);
 
